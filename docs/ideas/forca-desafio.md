@@ -9,7 +9,7 @@ Como fazer uma forca em português em que eu jogo uma palavra, mando o desafio n
 
 ## Recommended Direction
 
-Site 100% estático (HTML/JS puro, Cloudflare Pages ou GitHub Pages). Cada partida sorteia uma palavra de 6 a 8 letras de uma lista curada. No fim, o jogo monta o link `/d/<tamanho>-<erros>/#<palavra-codificada>.<nome>` e um texto pronto com emoji para o WhatsApp.
+Site 100% estático (HTML/JS puro), servido como arquivos estáticos num Cloudflare Worker, igual ao futrivia, em `forca.felipemfp.dev`. Cada partida sorteia uma palavra de 6 a 8 letras de uma lista curada. No fim, o jogo monta o link `/d/<tamanho>-<erros>/#<palavra-codificada>.<nome>` e um texto pronto com emoji para o WhatsApp.
 
 O preview sai de **25 páginas pré-geradas**: 3 tamanhos × 8 desfechos (0–6 erros, ou perdeu), mais a home. Cada uma tem `og:title`, `og:description` e uma `og:image` PNG própria. O robô do WhatsApp não executa JS e ignora o `#`, então a palavra e o nome viajam no fragmento sem aparecer no preview. Quem recebe joga a mesma palavra e, ao terminar, ganha o próprio link de resposta, que leva à mesma palavra e à página do seu resultado. A cadeia continua no grupo sem backend nenhum.
 
@@ -45,7 +45,6 @@ A qualidade está nos detalhes de português: normalização de acento e cedilha
 ## Open Questions
 
 - De qual lista de frequência em PT-BR vem a lista, e com qual licença?
-- ~~Onde hospedar?~~ Cloudflare Pages.
-- Qual domínio? `<projeto>.pages.dev` ou um próprio. O domínio aparece no preview, então um curto e bonito ajuda.
+- ~~Onde hospedar?~~ Cloudflare Workers com arquivos estáticos, em `forca.felipemfp.dev`.
 
 Plano de implementação: [`tasks/plan.md`](../../tasks/plan.md). Tarefas: [`tasks/todo.md`](../../tasks/todo.md).

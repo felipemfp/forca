@@ -8,23 +8,24 @@ Testes: `node --test`. Build: `node scripts/build.js`.
 
 ## Phase 1: Fundação
 
-## Task 1: Projeto no Cloudflare Pages com esqueleto no ar
+## Task 1: Worker no Cloudflare com esqueleto no ar
 
-**Description:** O preview do WhatsApp já foi validado no futrivia (`og:*` estático) e no ondepassa (preview diferente por caminho), então não há spike. Esta tarefa só cria o projeto no Cloudflare Pages ligado ao repo `felipemfp/forca` (Felipe no painel, ou `wrangler` autenticado por ele) e publica um `index.html` mínimo com `og:*` da home. Com isso, toda tarefa seguinte já tem URL https para abrir no celular e no navegador embutido do WhatsApp.
+**Description:** O preview do WhatsApp já foi validado no futrivia (`og:*` estático) e no ondepassa (preview diferente por caminho), então não há spike. Esta tarefa monta o deploy no esquema do futrivia: `wrangler.jsonc` com o Worker `forca` servindo `./dist`, um `scripts/build.js` que por enquanto só copia `site/` para `dist/`, e um `site/index.html` mínimo com `og:*` da home. Felipe cria o Worker no painel ligado a `felipemfp/forca` (Workers Builds). Com isso, toda tarefa seguinte já tem URL https para abrir no celular e no navegador embutido do WhatsApp.
 
 **Acceptance criteria:**
-- [ ] Projeto do Pages criado e ligado ao repo; push na `main` publica em `https://<projeto>.pages.dev`
-- [ ] Branches ganham URL de preview `https://<branch>.<projeto>.pages.dev`
+- [ ] Push na `main` publica em `https://forca.felipemfp.dev`; PR ganha URL de preview
 - [ ] A home publicada tem `og:title`, `og:description` e `og:image` (absoluta, PNG 1200×630, <300KB)
+- [ ] `npx -y wrangler@<versão> deploy --dry-run` passa localmente
 
 **Verification:**
-- [ ] `curl -s https://<projeto>.pages.dev/ | grep og:` mostra as tags certas
+- [ ] `curl -s https://forca.felipemfp.dev/ | grep og:` mostra as tags certas
 - [ ] Manual check: colar a URL no WhatsApp e ver o preview
 
-**Dependencies:** None
+**Dependencies:** None (o passo do painel é do Felipe)
 
 **Files likely touched:**
-- `index.html`, `og/home.png`
+- `wrangler.jsonc`, `package.json`, `scripts/build.js`
+- `site/index.html`, `site/og/home.png`
 
 **Estimated scope:** Small
 
@@ -51,7 +52,7 @@ Testes: `node --test`. Build: `node scripts/build.js`.
 **Estimated scope:** Small
 
 ### Checkpoint: Fundação
-- [ ] Home no ar no Pages, preview aparecendo no WhatsApp
+- [ ] Home no ar em `forca.felipemfp.dev`, preview aparecendo no WhatsApp
 - [ ] Lista aprovada
 - [ ] Revisão com Felipe antes de seguir
 
@@ -202,17 +203,17 @@ Testes: `node --test`. Build: `node scripts/build.js`.
 
 ## Task 9: Deploy e verificação final no WhatsApp
 
-**Description:** Trocar a configuração do projeto do Pages criado na Task 1 para a build real (`node --test && node scripts/build.js`, saída `dist`), adicionar um workflow do GitHub Actions que roda `node --test` em PRs, e conferir o preview de todos os desfechos de um tamanho, com e sem `#` no link. (Já validado no ondepassa; aqui é só conferir que as 24 páginas saíram certas.)
+**Description:** Garantir que o comando de build do Worker no painel é `node --test && node scripts/build.js` (agora gerando as 25 páginas em `dist/`), adicionar um workflow do GitHub Actions que roda `node --test` em PRs, e conferir o preview de todos os desfechos de um tamanho, com e sem `#` no link. (Já validado no ondepassa; aqui é só conferir que as 24 páginas saíram certas.)
 
 **Acceptance criteria:**
-- [ ] Site no ar em `https://<projeto>.pages.dev` (ou domínio próprio), deploy automático na `main`
+- [ ] Site no ar em `https://forca.felipemfp.dev`, deploy automático na `main`
 - [ ] Previews de `/d/7-0/` até `/d/7-x/` corretos no WhatsApp
 - [ ] Jogo funciona no navegador embutido do WhatsApp (Android e iOS)
 - [ ] README com a URL, como rodar os testes e como fazer a build
 
 **Verification:**
 - [ ] Manual check: prints dos previews e de uma partida dentro do WhatsApp
-- [ ] PR com teste vermelho mostra o check falhando; build do Pages falha com teste vermelho
+- [ ] PR com teste vermelho mostra o check falhando; build do Worker falha com teste vermelho
 
 **Dependencies:** Task 7, Task 8
 

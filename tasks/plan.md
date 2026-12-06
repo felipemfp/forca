@@ -13,18 +13,18 @@ Site estático de forca em PT-BR: palavra aleatória de 6–8 letras, desafio en
 - **Build = gerar páginas OG:** um script Node (`scripts/build.js`) gera `dist/` com a home, as 24 páginas `/d/<n>-<e>/index.html` e os PNGs. Como renderizar os PNGs fica decidido na Task 7, partindo do que já existe: o futrivia renderiza um SVG com Chromium headless (`tools/render-og.sh`) e o ondepassa monta o card em HTML com Satori (`src/web/og.ts`, `workers-og`) e confere tamanho/formato com `scripts/check-og.sh`.
 - **Contrato do link (congelado na Task 5, antes da UI depender dele):** `/d/<tamanho>-<desfecho>/#<payload>`, com `desfecho` ∈ `0..6 | x` (x = perdeu) e `payload` = base64url(XOR(palavra UTF-8)) + `.` + base64url(nome). Payload inválido → abre a home com partida nova, nunca uma tela quebrada.
 - **Normalização:** comparação por letra sem diacrítico (`NFD` + remover `\p{M}`); a exibição mantém a grafia original.
-- **Hospedagem: Cloudflare Pages** (decidido por Felipe), com integração Git: cada push na `main` faz deploy de produção e cada branch ganha uma URL de preview em `https://<branch>.<projeto>.pages.dev`. A Task 1 só cria o projeto e publica um esqueleto; o preview do WhatsApp já foi validado no futrivia (`og:*` estático) e no ondepassa (preview diferente por caminho), então não há spike. Configuração do projeto: build `node --test && node scripts/build.js`, saída `dist`. Teste vermelho bloqueia o deploy.
+- **Hospedagem: Cloudflare Workers com arquivos estáticos** (decidido por Felipe), no mesmo esquema do futrivia: Worker `forca` sem script, `wrangler.jsonc` com `assets.directory: "./dist"`, `previews: {}` e rota `forca.felipemfp.dev` com `custom_domain: true` (como no ondepassa). Deploy pela integração Git (Workers Builds): push na `main` publica em produção e cada PR ganha uma URL de preview via `npx wrangler preview`. Comando de build no painel: `node --test && node scripts/build.js`, então teste vermelho bloqueia o deploy. `wrangler` só via `npx -y wrangler@<versão fixa>`, sem instalação global. A Task 1 só cria o Worker e publica um esqueleto; o preview do WhatsApp já foi validado no futrivia (`og:*` estático) e no ondepassa (preview diferente por caminho), então não há spike.
 
 ## Task List
 
 Detalhes, critérios e verificação em [`todo.md`](todo.md).
 
 ### Phase 1: Fundação
-- [ ] Task 1: Projeto no Cloudflare Pages com esqueleto no ar
+- [ ] Task 1: Worker no Cloudflare com esqueleto no ar
 - [ ] Task 2: Lista de palavras curada
 
 ### Checkpoint: Fundação
-- [ ] Home no ar no Pages, preview aparecendo no WhatsApp
+- [ ] Home no ar em `forca.felipemfp.dev`, preview aparecendo no WhatsApp
 - [ ] Lista com ≥500 palavras revisadas
 
 ### Phase 2: Jogo jogável
@@ -71,4 +71,3 @@ Detalhes, critérios e verificação em [`todo.md`](todo.md).
 ## Open Questions
 
 - Fonte da lista de palavras e licença (Task 2).
-- Domínio: `<projeto>.pages.dev` basta para o MVP? Ou um domínio próprio curto (aparece no preview)?
