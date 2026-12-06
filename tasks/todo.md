@@ -10,7 +10,7 @@ Testes: `node --test`. Build: `node scripts/build.js`.
 
 ## Task 1: Projeto no Cloudflare Pages com esqueleto no ar
 
-**Description:** O preview do WhatsApp com `og:*` em site estático já foi validado no futrivia, então não há spike. Esta tarefa só cria o projeto no Cloudflare Pages ligado ao repo `felipemfp/forca` (Felipe no painel, ou `wrangler` autenticado por ele) e publica um `index.html` mínimo com `og:*` da home. Com isso, toda tarefa seguinte já tem URL https para abrir no celular e no navegador embutido do WhatsApp.
+**Description:** O preview do WhatsApp já foi validado no futrivia (`og:*` estático) e no ondepassa (preview diferente por caminho), então não há spike. Esta tarefa só cria o projeto no Cloudflare Pages ligado ao repo `felipemfp/forca` (Felipe no painel, ou `wrangler` autenticado por ele) e publica um `index.html` mínimo com `og:*` da home. Com isso, toda tarefa seguinte já tem URL https para abrir no celular e no navegador embutido do WhatsApp.
 
 **Acceptance criteria:**
 - [ ] Projeto do Pages criado e ligado ao repo; push na `main` publica em `https://<projeto>.pages.dev`
@@ -151,7 +151,7 @@ Testes: `node --test`. Build: `node scripts/build.js`.
 
 ## Task 7: Build das 25 páginas OG
 
-**Description:** `scripts/build.js` gera `dist/` com a home e as 24 páginas `/d/<6|7|8>-<0..6|x>/index.html`, cada uma com suas `og:*` e um PNG 1200×630 renderizado a partir de um template SVG. Escolher a lib de SVG→PNG pelo critério de "search before building" do CLAUDE.md.
+**Description:** `scripts/build.js` gera `dist/` com a home e as 24 páginas `/d/<6|7|8>-<0..6|x>/index.html`, cada uma com suas `og:*` e um PNG 1200×630 renderizado a partir de um template SVG. Reaproveitar o render de um dos projetos irmãos: Chromium headless como no futrivia (`tools/render-og.sh`) ou Satori como no ondepassa (`src/web/og.ts`), e a checagem de PNG <300KB de `scripts/check-og.sh`.
 
 **Acceptance criteria:**
 - [ ] `dist/` contém exatamente 25 HTMLs e 25 PNGs
@@ -202,7 +202,7 @@ Testes: `node --test`. Build: `node scripts/build.js`.
 
 ## Task 9: Deploy e verificação final no WhatsApp
 
-**Description:** Trocar a configuração do projeto do Pages criado na Task 1 para a build real (`node --test && node scripts/build.js`, saída `dist`), adicionar um workflow do GitHub Actions que roda `node --test` em PRs, e conferir o preview de todos os desfechos de um tamanho, com e sem `#` no link. É aqui que fica coberto o que o futrivia pode não ter testado: preview diferente por caminho no mesmo domínio e o `#` ignorado.
+**Description:** Trocar a configuração do projeto do Pages criado na Task 1 para a build real (`node --test && node scripts/build.js`, saída `dist`), adicionar um workflow do GitHub Actions que roda `node --test` em PRs, e conferir o preview de todos os desfechos de um tamanho, com e sem `#` no link. (Já validado no ondepassa; aqui é só conferir que as 24 páginas saíram certas.)
 
 **Acceptance criteria:**
 - [ ] Site no ar em `https://<projeto>.pages.dev` (ou domínio próprio), deploy automático na `main`

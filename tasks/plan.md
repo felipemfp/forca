@@ -10,10 +10,10 @@ Site estático de forca em PT-BR: palavra aleatória de 6–8 letras, desafio en
 
 - **Vanilla:** HTML + CSS + JS em ES modules, sem framework e sem bundler. O que roda no navegador é exatamente o que está no repo.
 - **Testes:** `node --test` (runner nativo do Node, sem dependência). A lógica pura (`src/game.js`, `src/challenge.js`, `src/words.js`) não toca no DOM, então é testada direto no Node.
-- **Build = gerar páginas OG:** um script Node (`scripts/build.js`) gera `dist/` com a home, as 24 páginas `/d/<n>-<e>/index.html` e os PNGs. Como renderizar SVG→PNG fica decidido na Task 7 (candidato: `@resvg/resvg-js` como devDependency, sem binário nativo de sistema).
+- **Build = gerar páginas OG:** um script Node (`scripts/build.js`) gera `dist/` com a home, as 24 páginas `/d/<n>-<e>/index.html` e os PNGs. Como renderizar os PNGs fica decidido na Task 7, partindo do que já existe: o futrivia renderiza um SVG com Chromium headless (`tools/render-og.sh`) e o ondepassa monta o card em HTML com Satori (`src/web/og.ts`, `workers-og`) e confere tamanho/formato com `scripts/check-og.sh`.
 - **Contrato do link (congelado na Task 5, antes da UI depender dele):** `/d/<tamanho>-<desfecho>/#<payload>`, com `desfecho` ∈ `0..6 | x` (x = perdeu) e `payload` = base64url(XOR(palavra UTF-8)) + `.` + base64url(nome). Payload inválido → abre a home com partida nova, nunca uma tela quebrada.
 - **Normalização:** comparação por letra sem diacrítico (`NFD` + remover `\p{M}`); a exibição mantém a grafia original.
-- **Hospedagem: Cloudflare Pages** (decidido por Felipe), com integração Git: cada push na `main` faz deploy de produção e cada branch ganha uma URL de preview em `https://<branch>.<projeto>.pages.dev`. A Task 1 só cria o projeto e publica um esqueleto; o preview do WhatsApp com `og:*` estático já foi validado no futrivia, então não há spike. Configuração do projeto: build `node --test && node scripts/build.js`, saída `dist`. Teste vermelho bloqueia o deploy.
+- **Hospedagem: Cloudflare Pages** (decidido por Felipe), com integração Git: cada push na `main` faz deploy de produção e cada branch ganha uma URL de preview em `https://<branch>.<projeto>.pages.dev`. A Task 1 só cria o projeto e publica um esqueleto; o preview do WhatsApp já foi validado no futrivia (`og:*` estático) e no ondepassa (preview diferente por caminho), então não há spike. Configuração do projeto: build `node --test && node scripts/build.js`, saída `dist`. Teste vermelho bloqueia o deploy.
 
 ## Task List
 
@@ -62,7 +62,7 @@ Detalhes, critérios e verificação em [`todo.md`](todo.md).
 
 | Risk | Impact | Mitigation |
 |------|--------|------------|
-| WhatsApp mostra o mesmo preview para caminhos diferentes do domínio, ou não ignora o `#` | Low | Preview com `og:*` estático validado no futrivia. O que resta é checado na Task 9; se falhar, plano B: preview genérico para todos. |
+| Preview do WhatsApp não muda por caminho | Resolvido | Validado no ondepassa (`/flamengo` vs `/vasco`); o `#` nunca vai ao servidor. Task 9 confere de passagem. |
 | Lista de palavras ruim (verbos conjugados, nomes próprios, palavras raras) | High | Script de filtro + revisão manual + teste que trava as regras de formato |
 | Navegador embutido do WhatsApp quebra algo (Web Share, `localStorage`) | Med | Fallback: `wa.me/?text=`; `localStorage` envolto em try/catch |
 | Acentos tratados errado | Med | Testes de normalização escritos antes do código (Task 3) |

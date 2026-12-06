@@ -17,8 +17,9 @@ A qualidade está nos detalhes de português: normalização de acento e cedilha
 
 ## Key Assumptions to Validate
 
-- [x] O WhatsApp monta o preview a partir de `og:*` em site estático, com `og:image` PNG absoluta. Validado no futrivia.
-- [ ] Caminhos diferentes do mesmo domínio ganham previews diferentes, e o `#` é ignorado. Risco baixo; conferido na Task 9 com todos os desfechos de um tamanho.
+- [x] O WhatsApp monta o preview a partir de `og:*` estático, com `og:image` PNG 1200×630 absoluta. Validado no [futrivia](https://github.com/felipemfp/futrivia).
+- [x] Caminhos diferentes do mesmo domínio ganham previews diferentes. Validado no [ondepassa](https://github.com/felipemfp/ondepassa) (`/flamengo` vs `/vasco`).
+- [x] O `#` não entra no preview: o fragmento nunca é enviado ao servidor (RFC 3986), então o robô do WhatsApp pede só o caminho. Conferido de passagem na Task 9.
 - [ ] Dá para montar uma lista boa de ~500–1000 palavras. Teste: um script filtra uma lista de frequência com licença aberta, depois revisão manual.
 - [ ] O jogo funciona no navegador embutido do WhatsApp. Teste: abrir o link de dentro do app nos dois sistemas.
 
