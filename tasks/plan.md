@@ -20,7 +20,7 @@ Site estático de forca em PT-BR: palavra aleatória de 6–8 letras, desafio en
 Detalhes, critérios e verificação em [`todo.md`](todo.md).
 
 ### Phase 1: Fundação
-- [ ] Task 1: Worker no Cloudflare com esqueleto no ar
+- [x] Task 1: Worker no Cloudflare com esqueleto no ar
 - [x] Task 2: Lista de palavras curada
 
 ### Checkpoint: Fundação

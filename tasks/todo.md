@@ -4,7 +4,7 @@ Plano: [`plan.md`](plan.md). Spec: [`../docs/ideas/forca-desafio.md`](../docs/id
 
 Testes: `node --test`. Build: `node scripts/build.js`.
 
-**Status (PR #2):** Tasks 2–8 implementadas e testadas (`node --test`, navegador em 375×812). Tasks 1 e 9 têm todo o código no repo (`wrangler.jsonc`, CI, README); falta só o que depende do deploy real: conferir `forca.felipemfp.dev` no ar e colar os previews no WhatsApp (Android e iOS). Desvio do plano: 7 desfechos por tamanho, 22 páginas.
+**Status (2026-12-06):** Tasks 1–8 feitas; site no ar em `forca.felipemfp.dev` (deploy de produção do Workers Builds verde) e previews conferidos no WhatsApp por Felipe. Falta da Task 9: jogar dentro do navegador embutido do WhatsApp (Android e iOS) e testar "Copiar mensagem" no Android. Desvio do plano: 7 desfechos por tamanho, 22 páginas.
 
 ---
 
@@ -208,8 +208,8 @@ Testes: `node --test`. Build: `node scripts/build.js`.
 **Description:** Garantir que o comando de build do Worker no painel é `node --test && node scripts/build.js` (agora gerando as 22 páginas em `dist/`), adicionar um workflow do GitHub Actions que roda `node --test` em PRs, e conferir o preview de todos os desfechos de um tamanho, com e sem `#` no link. (Já validado no ondepassa; aqui é só conferir que as 21 páginas saíram certas.)
 
 **Acceptance criteria:**
-- [ ] Site no ar em `https://forca.felipemfp.dev`, deploy automático na `main`
-- [ ] Previews de `/d/7-0/` até `/d/7-x/` corretos no WhatsApp
+- [x] Site no ar em `https://forca.felipemfp.dev`, deploy automático na `main`
+- [x] Previews de `/d/7-0/` até `/d/7-x/` corretos no WhatsApp
 - [ ] Jogo funciona no navegador embutido do WhatsApp (Android e iOS)
 - [ ] README com a URL, como rodar os testes e como fazer a build
 
