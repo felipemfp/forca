@@ -150,12 +150,12 @@ Testes: `node --test`. Build: `node scripts/build.js`.
 
 **Estimated scope:** Medium
 
-## Task 7: Build das 25 páginas OG
+## Task 7: Build das 22 páginas OG
 
-**Description:** `scripts/build.js` gera `dist/` com a home e as 24 páginas `/d/<6|7|8>-<0..6|x>/index.html`, cada uma com suas `og:*` e um PNG 1200×630 renderizado a partir de um template SVG. Reaproveitar o render de um dos projetos irmãos: Chromium headless como no futrivia (`tools/render-og.sh`) ou Satori como no ondepassa (`src/web/og.ts`), e a checagem de PNG <300KB de `scripts/check-og.sh`.
+**Description:** `scripts/build.js` gera `dist/` com a home e as 21 páginas `/d/<6|7|8>-<0..5|x>/index.html`, cada uma com suas `og:*` e um PNG 1200×630 renderizado a partir de um template SVG. Reaproveitar o render de um dos projetos irmãos: Chromium headless como no futrivia (`tools/render-og.sh`) ou Satori como no ondepassa (`src/web/og.ts`), e a checagem de PNG <300KB de `scripts/check-og.sh`.
 
 **Acceptance criteria:**
-- [ ] `dist/` contém exatamente 25 HTMLs e 25 PNGs
+- [ ] `dist/` contém exatamente 22 HTMLs e 22 PNGs
 - [ ] Cada HTML tem `og:image` absoluta apontando para um PNG que existe, <300KB
 - [ ] Cada página carrega o mesmo jogo (o fragmento continua funcionando)
 
@@ -203,7 +203,7 @@ Testes: `node --test`. Build: `node scripts/build.js`.
 
 ## Task 9: Deploy e verificação final no WhatsApp
 
-**Description:** Garantir que o comando de build do Worker no painel é `node --test && node scripts/build.js` (agora gerando as 25 páginas em `dist/`), adicionar um workflow do GitHub Actions que roda `node --test` em PRs, e conferir o preview de todos os desfechos de um tamanho, com e sem `#` no link. (Já validado no ondepassa; aqui é só conferir que as 24 páginas saíram certas.)
+**Description:** Garantir que o comando de build do Worker no painel é `node --test && node scripts/build.js` (agora gerando as 22 páginas em `dist/`), adicionar um workflow do GitHub Actions que roda `node --test` em PRs, e conferir o preview de todos os desfechos de um tamanho, com e sem `#` no link. (Já validado no ondepassa; aqui é só conferir que as 21 páginas saíram certas.)
 
 **Acceptance criteria:**
 - [ ] Site no ar em `https://forca.felipemfp.dev`, deploy automático na `main`

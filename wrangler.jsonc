@@ -1,0 +1,16 @@
+// Cloudflare Workers Builds config, same setup as futrivia: static files only, no Worker script.
+// The dashboard build command is `npm ci && npm run build`, which runs the tests and writes dist/.
+{
+  "name": "forca",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // /d/7-2 and /d/7-2/ both serve dist/d/7-2/index.html.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  // Custom domain: Cloudflare creates the DNS record and certificate on deploy (as in ondepassa).
+  "routes": [{ "pattern": "forca.felipemfp.dev", "custom_domain": true }],
+  // Required by `wrangler preview`, which Workers Builds runs for pull requests. May stay empty.
+  "previews": {}
+}
