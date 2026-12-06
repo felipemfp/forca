@@ -10,7 +10,9 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const port = Number(process.argv[2] ?? 8787);
 
 async function resolve(pathname) {
-  const file = normalize(join(DIST, decodeURIComponent(pathname)));
+  let decoded;
+  try { decoded = decodeURIComponent(pathname); } catch { return null; }
+  const file = normalize(join(DIST, decoded));
   if (!file.startsWith(DIST)) return null;
   for (const candidate of [file, join(file, 'index.html')]) {
     const s = await stat(candidate).catch(() => null);

@@ -25,8 +25,10 @@ let challenger = null; // { name } when this game came from someone's link
 
 function start() {
   const challenge = parseHash(location.hash);
-  if (location.hash && !challenge) history.replaceState(null, '', '/');
+  // A broken link, or a /d/ page opened without its #, becomes a plain game at the home URL.
+  if (!challenge && (location.hash || location.pathname !== '/')) history.replaceState(null, '', '/');
   challenger = challenge ? { name: challenge.name } : null;
+  if (!challenge) document.title = 'Forca';
   state = newGame(challenge ? challenge.word : randomWord());
   renderChallenge();
   render();
@@ -56,7 +58,7 @@ function render() {
     slot.textContent = revealed || s === 'lost' ? char : '';
     return slot;
   }));
-  word.setAttribute('aria-label', 'Palavra: ' + mask(state).map((c) => (c.revealed ? c.char : 'vazio')).join(', '));
+  $('word-sr').textContent = 'Palavra: ' + mask(state).map((c) => (c.revealed || s === 'lost' ? c.char : 'vazio')).join(', ');
 
   for (const key of document.querySelectorAll('.key')) {
     const l = key.dataset.letter;
@@ -104,8 +106,11 @@ function play(letter) {
   $('announce').textContent =
     s === 'won' ? 'Você acertou!' : s === 'lost' ? `Fim de jogo. A palavra era ${state.word}.` :
     wrongLetters(state).includes(l) ? `${l.toUpperCase()}: não tem` : `${l.toUpperCase()}: tem`;
+  const pressed = document.activeElement;
   render();
   if (s !== 'playing') $('end').querySelector('.btn.primary').focus({ preventScroll: true });
+  // The pressed key is now disabled and would drop focus to the page; keep keyboard users on the keyboard.
+  else if (pressed?.classList.contains('key')) document.querySelector('.key:not(:disabled)')?.focus({ preventScroll: true });
 }
 
 function buildKeyboard() {

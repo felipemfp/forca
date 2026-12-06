@@ -22,8 +22,10 @@ function fromBase64Url(text) {
 const xor = (bytes) => bytes.map((b, i) => b ^ KEY[i % KEY.length]);
 const decodeUtf8 = (bytes) => new TextDecoder('utf-8', { fatal: true }).decode(bytes);
 
+// The name comes from someone else's link and is quoted in the reply message before our link. WhatsApp previews
+// the first link in a message, so a name must never be able to look like one: drop . / : @ outright.
 export function cleanName(name) {
-  const text = String(name ?? '').replace(/\p{Cc}/gu, '').trim();
+  const text = String(name ?? '').replace(/[\p{Cc}./:@]/gu, '').trim();
   return [...text].slice(0, NAME_MAX).join('');
 }
 

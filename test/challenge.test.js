@@ -36,6 +36,20 @@ test('name is cleaned: trimmed, control chars removed, capped at 20 characters',
   assert.equal(cleanName(undefined), '');
 });
 
+test('name cannot carry a link: dots, slashes, colons and @ are dropped', () => {
+  // WhatsApp previews the first link in a message; a reply quotes the challenger's name before our link.
+  for (const evil of ['pix-gratis.com/x', 'https://evil.co', 'a@b.io', 'x.y']) {
+    assert.doesNotMatch(cleanName(evil), /[.\/:@]/, evil);
+  }
+  assert.equal(cleanName('pix-gratis.com/x'), 'pix-gratiscomx');
+  assert.equal(cleanName('Ana Lú'), 'Ana Lú');
+});
+
+test('every word in the list survives the challenge link', async () => {
+  const { WORDS } = await import('../src/words.js');
+  for (const word of WORDS) assert.deepEqual(decodeChallenge(encodeChallenge({ word, name: '' })), { word, name: '' }, word);
+});
+
 test('a decoded name is cleaned too', () => {
   const raw = encodeChallenge({ word: 'janela', name: 'y'.repeat(40) });
   assert.equal(decodeChallenge(raw).name, 'y'.repeat(20));

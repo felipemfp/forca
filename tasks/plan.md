@@ -21,25 +21,25 @@ Detalhes, critérios e verificação em [`todo.md`](todo.md).
 
 ### Phase 1: Fundação
 - [ ] Task 1: Worker no Cloudflare com esqueleto no ar
-- [ ] Task 2: Lista de palavras curada
+- [x] Task 2: Lista de palavras curada
 
 ### Checkpoint: Fundação
 - [ ] Home no ar em `forca.felipemfp.dev`, preview aparecendo no WhatsApp
 - [ ] Lista com ≥500 palavras revisadas
 
 ### Phase 2: Jogo jogável
-- [ ] Task 3: Núcleo do jogo (lógica pura)
-- [ ] Task 4: UI jogável com palavra aleatória
-- [ ] Task 5: Codificação do desafio no fragmento
+- [x] Task 3: Núcleo do jogo (lógica pura)
+- [x] Task 4: UI jogável com palavra aleatória
+- [x] Task 5: Codificação do desafio no fragmento
 
 ### Checkpoint: Jogo
 - [ ] `node --test` verde
 - [ ] Partida completa jogável no navegador do celular
 
 ### Phase 3: Desafio e preview
-- [ ] Task 6: Fluxo de desafio (gerar link e abrir link)
-- [ ] Task 7: Build das 22 páginas OG
-- [ ] Task 8: Cadeia de respostas
+- [x] Task 6: Fluxo de desafio (gerar link e abrir link)
+- [x] Task 7: Build das 22 páginas OG
+- [x] Task 8: Cadeia de respostas
 
 ### Checkpoint: Desafio
 - [ ] Link gerado no jogo abre a mesma palavra em outro aparelho

@@ -4,6 +4,8 @@ Plano: [`plan.md`](plan.md). Spec: [`../docs/ideas/forca-desafio.md`](../docs/id
 
 Testes: `node --test`. Build: `node scripts/build.js`.
 
+**Status (PR #2):** Tasks 2–8 implementadas e testadas (`node --test`, navegador em 375×812). Tasks 1 e 9 têm todo o código no repo (`wrangler.jsonc`, CI, README); falta só o que depende do deploy real: conferir `forca.felipemfp.dev` no ar e colar os previews no WhatsApp (Android e iOS). Desvio do plano: 7 desfechos por tamanho, 22 páginas.
+
 ---
 
 ## Phase 1: Fundação

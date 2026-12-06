@@ -21,11 +21,12 @@
     <div class="gallows" id="gallows" aria-hidden="true"></div>
     <div class="side">
       <p class="lives" id="lives"></p>
-      <p class="wrong" id="wrong" aria-label="Letras erradas"></p>
+      <p class="wrong"><span class="sr-only">Letras erradas: </span><span id="wrong"></span></p>
     </div>
   </div>
 
-  <p class="word" id="word" aria-live="polite"></p>
+  <p class="word" id="word" aria-hidden="true"></p>
+  <p class="sr-only" id="word-sr"></p>
   <p class="sr-only" id="announce" aria-live="assertive"></p>
 
   <section class="end" id="end" hidden>
