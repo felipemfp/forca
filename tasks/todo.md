@@ -10,9 +10,10 @@ Testes: `node --test`. Build: `node scripts/build.js`.
 
 ## Task 1: Spike do preview no WhatsApp
 
-**Description:** Antes de escrever o jogo, provar que o WhatsApp mostra preview diferente por caminho e ignora o `#`. Publicar duas páginas estáticas descartáveis com `og:*` diferentes e PNGs feitos à mão, no host escolhido.
+**Description:** Antes de escrever o jogo, provar que o WhatsApp mostra preview diferente por caminho e ignora o `#`. Publicar duas páginas estáticas descartáveis com `og:*` diferentes e PNGs feitos à mão no Cloudflare Pages. Inclui criar o projeto no Pages ligado ao repo `felipemfp/forca` (feito por Felipe no painel da Cloudflare, ou com `wrangler` autenticado por ele) e usar a URL de preview da branch do spike.
 
 **Acceptance criteria:**
+- [ ] Projeto do Cloudflare Pages criado e ligado ao repo; a branch do spike tem URL de preview
 - [ ] `/d/7-0/` e `/d/7-6/` publicadas em https, cada uma com `og:title`, `og:description` e `og:image` (absoluta, PNG 1200×630, <300KB)
 - [ ] Coladas num chat do WhatsApp, as duas mostram previews diferentes, também com `#abc` no fim
 - [ ] Resultado registrado em `docs/ideas/forca-desafio.md` (premissas 1 e 2 marcadas ou o plano revisto)
@@ -203,22 +204,22 @@ Testes: `node --test`. Build: `node scripts/build.js`.
 
 ## Task 9: Deploy e verificação final no WhatsApp
 
-**Description:** Publicar `dist/` no host escolhido na Task 1, com deploy automático a partir da `main`, e repetir a checagem de preview para todos os desfechos de um tamanho.
+**Description:** Configurar o projeto do Cloudflare Pages criado na Task 1 para produção (build `node --test && node scripts/build.js`, saída `dist`, deploy automático na `main`), adicionar um workflow do GitHub Actions que roda `node --test` em PRs, e repetir a checagem de preview para todos os desfechos de um tamanho.
 
 **Acceptance criteria:**
-- [ ] Site no ar em https, deploy automático na `main`
+- [ ] Site no ar em `https://<projeto>.pages.dev` (ou domínio próprio), deploy automático na `main`
 - [ ] Previews de `/d/7-0/` até `/d/7-x/` corretos no WhatsApp
 - [ ] Jogo funciona no navegador embutido do WhatsApp (Android e iOS)
 - [ ] README com a URL, como rodar os testes e como fazer a build
 
 **Verification:**
 - [ ] Manual check: prints dos previews e de uma partida dentro do WhatsApp
-- [ ] CI rodando `node --test` e a build
+- [ ] PR com teste vermelho mostra o check falhando; build do Pages falha com teste vermelho
 
 **Dependencies:** Task 7, Task 8
 
 **Files likely touched:**
-- `.github/workflows/deploy.yml`, `README.md`
+- `.github/workflows/test.yml`, `README.md`
 
 **Estimated scope:** Small
 

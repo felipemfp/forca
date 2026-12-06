@@ -44,6 +44,7 @@ A qualidade está nos detalhes de português: normalização de acento e cedilha
 ## Open Questions
 
 - De qual lista de frequência em PT-BR vem a lista, e com qual licença?
-- Onde hospedar e com qual domínio? O domínio aparece no preview, então um curto e bonito ajuda.
+- ~~Onde hospedar?~~ Cloudflare Pages.
+- Qual domínio? `<projeto>.pages.dev` ou um próprio. O domínio aparece no preview, então um curto e bonito ajuda.
 
 Plano de implementação: [`tasks/plan.md`](../../tasks/plan.md). Tarefas: [`tasks/todo.md`](../../tasks/todo.md).

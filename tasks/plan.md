@@ -13,7 +13,7 @@ Site estático de forca em PT-BR: palavra aleatória de 6–8 letras, desafio en
 - **Build = gerar páginas OG:** um script Node (`scripts/build.js`) gera `dist/` com a home, as 24 páginas `/d/<n>-<e>/index.html` e os PNGs. Como renderizar SVG→PNG fica decidido na Task 7 (candidato: `@resvg/resvg-js` como devDependency, sem binário nativo de sistema).
 - **Contrato do link (congelado na Task 5, antes da UI depender dele):** `/d/<tamanho>-<desfecho>/#<payload>`, com `desfecho` ∈ `0..6 | x` (x = perdeu) e `payload` = base64url(XOR(palavra UTF-8)) + `.` + base64url(nome). Payload inválido → abre a home com partida nova, nunca uma tela quebrada.
 - **Normalização:** comparação por letra sem diacrítico (`NFD` + remover `\p{M}`); a exibição mantém a grafia original.
-- **Hospedagem:** estática (Cloudflare Pages ou GitHub Pages), decidida na Task 1 porque o spike precisa de uma URL https pública.
+- **Hospedagem: Cloudflare Pages** (decidido por Felipe), com integração Git: cada push na `main` faz deploy de produção e cada branch ganha uma URL de preview em `https://<branch>.<projeto>.pages.dev`. O spike da Task 1 usa essa URL de preview, sem precisar de domínio. Configuração do projeto: build `node --test && node scripts/build.js`, saída `dist`. Teste vermelho bloqueia o deploy.
 
 ## Task List
 
@@ -71,4 +71,4 @@ Detalhes, critérios e verificação em [`todo.md`](todo.md).
 ## Open Questions
 
 - Fonte da lista de palavras e licença (Task 2).
-- Host e domínio (Task 1).
+- Domínio: `<projeto>.pages.dev` basta para o MVP? Ou um domínio próprio curto (aparece no preview)?
