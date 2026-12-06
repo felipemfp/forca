@@ -17,8 +17,8 @@ A qualidade está nos detalhes de português: normalização de acento e cedilha
 
 ## Key Assumptions to Validate
 
-- [ ] O WhatsApp mostra preview diferente por caminho e ignora o `#`. Teste: publicar `/d/7-0/` e `/d/7-6/` e colar os dois num chat real.
-- [ ] A `og:image` (PNG 1200×630, <300KB, URL https absoluta) aparece. Teste: mesma checagem, no Android e no iOS.
+- [x] O WhatsApp monta o preview a partir de `og:*` em site estático, com `og:image` PNG absoluta. Validado no futrivia.
+- [ ] Caminhos diferentes do mesmo domínio ganham previews diferentes, e o `#` é ignorado. Risco baixo; conferido na Task 9 com todos os desfechos de um tamanho.
 - [ ] Dá para montar uma lista boa de ~500–1000 palavras. Teste: um script filtra uma lista de frequência com licença aberta, depois revisão manual.
 - [ ] O jogo funciona no navegador embutido do WhatsApp. Teste: abrir o link de dentro do app nos dois sistemas.
 

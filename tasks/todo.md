@@ -6,27 +6,25 @@ Testes: `node --test`. Build: `node scripts/build.js`.
 
 ---
 
-## Phase 1: Derrubar os riscos
+## Phase 1: Fundação
 
-## Task 1: Spike do preview no WhatsApp
+## Task 1: Projeto no Cloudflare Pages com esqueleto no ar
 
-**Description:** Antes de escrever o jogo, provar que o WhatsApp mostra preview diferente por caminho e ignora o `#`. Publicar duas páginas estáticas descartáveis com `og:*` diferentes e PNGs feitos à mão no Cloudflare Pages. Inclui criar o projeto no Pages ligado ao repo `felipemfp/forca` (feito por Felipe no painel da Cloudflare, ou com `wrangler` autenticado por ele) e usar a URL de preview da branch do spike.
+**Description:** O preview do WhatsApp com `og:*` em site estático já foi validado no futrivia, então não há spike. Esta tarefa só cria o projeto no Cloudflare Pages ligado ao repo `felipemfp/forca` (Felipe no painel, ou `wrangler` autenticado por ele) e publica um `index.html` mínimo com `og:*` da home. Com isso, toda tarefa seguinte já tem URL https para abrir no celular e no navegador embutido do WhatsApp.
 
 **Acceptance criteria:**
-- [ ] Projeto do Cloudflare Pages criado e ligado ao repo; a branch do spike tem URL de preview
-- [ ] `/d/7-0/` e `/d/7-6/` publicadas em https, cada uma com `og:title`, `og:description` e `og:image` (absoluta, PNG 1200×630, <300KB)
-- [ ] Coladas num chat do WhatsApp, as duas mostram previews diferentes, também com `#abc` no fim
-- [ ] Resultado registrado em `docs/ideas/forca-desafio.md` (premissas 1 e 2 marcadas ou o plano revisto)
+- [ ] Projeto do Pages criado e ligado ao repo; push na `main` publica em `https://<projeto>.pages.dev`
+- [ ] Branches ganham URL de preview `https://<branch>.<projeto>.pages.dev`
+- [ ] A home publicada tem `og:title`, `og:description` e `og:image` (absoluta, PNG 1200×630, <300KB)
 
 **Verification:**
-- [ ] Manual check: colar os 4 links (com e sem `#`) no WhatsApp Android e iOS e tirar print
-- [ ] `curl -s <url> | grep og:` mostra as tags certas
+- [ ] `curl -s https://<projeto>.pages.dev/ | grep og:` mostra as tags certas
+- [ ] Manual check: colar a URL no WhatsApp e ver o preview
 
 **Dependencies:** None
 
 **Files likely touched:**
-- `spike/d/7-0/index.html`, `spike/d/7-6/index.html`, `spike/og/*.png`
-- `docs/ideas/forca-desafio.md`
+- `index.html`, `og/home.png`
 
 **Estimated scope:** Small
 
@@ -52,8 +50,8 @@ Testes: `node --test`. Build: `node scripts/build.js`.
 
 **Estimated scope:** Small
 
-### Checkpoint: Riscos
-- [ ] Preview por caminho confirmado (ou plano revisto com Felipe)
+### Checkpoint: Fundação
+- [ ] Home no ar no Pages, preview aparecendo no WhatsApp
 - [ ] Lista aprovada
 - [ ] Revisão com Felipe antes de seguir
 
@@ -204,7 +202,7 @@ Testes: `node --test`. Build: `node scripts/build.js`.
 
 ## Task 9: Deploy e verificação final no WhatsApp
 
-**Description:** Configurar o projeto do Cloudflare Pages criado na Task 1 para produção (build `node --test && node scripts/build.js`, saída `dist`, deploy automático na `main`), adicionar um workflow do GitHub Actions que roda `node --test` em PRs, e repetir a checagem de preview para todos os desfechos de um tamanho.
+**Description:** Trocar a configuração do projeto do Pages criado na Task 1 para a build real (`node --test && node scripts/build.js`, saída `dist`), adicionar um workflow do GitHub Actions que roda `node --test` em PRs, e conferir o preview de todos os desfechos de um tamanho, com e sem `#` no link. É aqui que fica coberto o que o futrivia pode não ter testado: preview diferente por caminho no mesmo domínio e o `#` ignorado.
 
 **Acceptance criteria:**
 - [ ] Site no ar em `https://<projeto>.pages.dev` (ou domínio próprio), deploy automático na `main`

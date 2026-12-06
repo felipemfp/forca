@@ -13,18 +13,18 @@ Site estático de forca em PT-BR: palavra aleatória de 6–8 letras, desafio en
 - **Build = gerar páginas OG:** um script Node (`scripts/build.js`) gera `dist/` com a home, as 24 páginas `/d/<n>-<e>/index.html` e os PNGs. Como renderizar SVG→PNG fica decidido na Task 7 (candidato: `@resvg/resvg-js` como devDependency, sem binário nativo de sistema).
 - **Contrato do link (congelado na Task 5, antes da UI depender dele):** `/d/<tamanho>-<desfecho>/#<payload>`, com `desfecho` ∈ `0..6 | x` (x = perdeu) e `payload` = base64url(XOR(palavra UTF-8)) + `.` + base64url(nome). Payload inválido → abre a home com partida nova, nunca uma tela quebrada.
 - **Normalização:** comparação por letra sem diacrítico (`NFD` + remover `\p{M}`); a exibição mantém a grafia original.
-- **Hospedagem: Cloudflare Pages** (decidido por Felipe), com integração Git: cada push na `main` faz deploy de produção e cada branch ganha uma URL de preview em `https://<branch>.<projeto>.pages.dev`. O spike da Task 1 usa essa URL de preview, sem precisar de domínio. Configuração do projeto: build `node --test && node scripts/build.js`, saída `dist`. Teste vermelho bloqueia o deploy.
+- **Hospedagem: Cloudflare Pages** (decidido por Felipe), com integração Git: cada push na `main` faz deploy de produção e cada branch ganha uma URL de preview em `https://<branch>.<projeto>.pages.dev`. A Task 1 só cria o projeto e publica um esqueleto; o preview do WhatsApp com `og:*` estático já foi validado no futrivia, então não há spike. Configuração do projeto: build `node --test && node scripts/build.js`, saída `dist`. Teste vermelho bloqueia o deploy.
 
 ## Task List
 
 Detalhes, critérios e verificação em [`todo.md`](todo.md).
 
-### Phase 1: Derrubar os riscos
-- [ ] Task 1: Spike do preview no WhatsApp
+### Phase 1: Fundação
+- [ ] Task 1: Projeto no Cloudflare Pages com esqueleto no ar
 - [ ] Task 2: Lista de palavras curada
 
-### Checkpoint: Riscos
-- [ ] Preview por caminho confirmado no WhatsApp (Android e iOS), ou plano revisto
+### Checkpoint: Fundação
+- [ ] Home no ar no Pages, preview aparecendo no WhatsApp
 - [ ] Lista com ≥500 palavras revisadas
 
 ### Phase 2: Jogo jogável
@@ -62,7 +62,7 @@ Detalhes, critérios e verificação em [`todo.md`](todo.md).
 
 | Risk | Impact | Mitigation |
 |------|--------|------------|
-| WhatsApp guarda o preview em cache por domínio ou ignora a diferença de caminho | High | Task 1 vem primeiro e valida antes de qualquer código de jogo. Plano B: aceitar um preview genérico (variação "mais simples"). |
+| WhatsApp mostra o mesmo preview para caminhos diferentes do domínio, ou não ignora o `#` | Low | Preview com `og:*` estático validado no futrivia. O que resta é checado na Task 9; se falhar, plano B: preview genérico para todos. |
 | Lista de palavras ruim (verbos conjugados, nomes próprios, palavras raras) | High | Script de filtro + revisão manual + teste que trava as regras de formato |
 | Navegador embutido do WhatsApp quebra algo (Web Share, `localStorage`) | Med | Fallback: `wa.me/?text=`; `localStorage` envolto em try/catch |
 | Acentos tratados errado | Med | Testes de normalização escritos antes do código (Task 3) |
