@@ -11,7 +11,7 @@ Como fazer uma forca em português em que eu jogo uma palavra, mando o desafio n
 
 Site 100% estático (HTML/JS puro), servido como arquivos estáticos num Cloudflare Worker, igual ao futrivia, em `forca.felipemfp.dev`. Cada partida sorteia uma palavra de 6 a 8 letras de uma lista curada. No fim, o jogo monta o link `/d/<tamanho>-<erros>/#<palavra-codificada>.<nome>` e um texto pronto com emoji para o WhatsApp.
 
-O preview sai de **25 páginas pré-geradas**: 3 tamanhos × 8 desfechos (0–6 erros, ou perdeu), mais a home. Cada uma tem `og:title`, `og:description` e uma `og:image` PNG própria. O robô do WhatsApp não executa JS e ignora o `#`, então a palavra e o nome viajam no fragmento sem aparecer no preview. Quem recebe joga a mesma palavra e, ao terminar, ganha o próprio link de resposta, que leva à mesma palavra e à página do seu resultado. A cadeia continua no grupo sem backend nenhum.
+O preview sai de **22 páginas pré-geradas**: 3 tamanhos × 7 desfechos (venceu com 0–5 erros, ou perdeu no 6º), mais a home. Cada uma tem `og:title`, `og:description` e uma `og:image` PNG própria. O robô do WhatsApp não executa JS e ignora o `#`, então a palavra e o nome viajam no fragmento sem aparecer no preview. Quem recebe joga a mesma palavra e, ao terminar, ganha o próprio link de resposta, que leva à mesma palavra e à página do seu resultado. A cadeia continua no grupo sem backend nenhum.
 
 A qualidade está nos detalhes de português: normalização de acento e cedilha, lista revisada à mão e teclado A–Z grande em tela, que funcione no navegador embutido do WhatsApp.
 
@@ -31,11 +31,11 @@ A qualidade está nos detalhes de português: normalização de acento e cedilha
 
 ## MVP Scope
 
-**Dentro:** jogo da forca (6 erros, boneco em SVG), teclado A–Z em tela, normalização de acentos, lista curada, codificação da palavra no `#`, nome do desafiante (pedido uma vez, guardado em `localStorage`), 25 páginas OG geradas por script na build, botão "Compartilhar no WhatsApp" (`wa.me/?text=`) e Web Share API como alternativa, cadeia de respostas.
+**Dentro:** jogo da forca (6 erros, boneco em SVG), teclado A–Z em tela, normalização de acentos, lista curada, codificação da palavra no `#`, nome do desafiante (pedido uma vez, guardado em `localStorage`), 22 páginas OG geradas por script na build, botão "Compartilhar no WhatsApp" (`wa.me/?text=`) e Web Share API como alternativa, cadeia de respostas.
 
 ## Not Doing (and Why)
 
-- **og:image dinâmica / edge function**: o projeto é estático, e as 24 variações cobrem o que importa no preview.
+- **og:image dinâmica / edge function**: o projeto é estático, e as 21 variações cobrem o que importa no preview.
 - **Palavra do dia igual para todos**: compete com o desafio; dá para acrescentar depois.
 - **O desafiante escolher a palavra**: precisa validar contra o dicionário e filtrar palavrão; fica para a v2.
 - **Ranking, contas, estatísticas no servidor**: não há backend, e o público é um grupo de amigos.
