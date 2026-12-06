@@ -33,8 +33,8 @@ npm run dev
 
 O deploy é um Cloudflare Worker só com arquivos estáticos (`wrangler.jsonc`), ligado ao repo pelo Workers Builds:
 
-- comando de build: `npm ci && npm run build`
-- comando de deploy: `npx wrangler deploy`
+- comando de build no painel: `npm ci` (só instala; a build de verdade é o `build.command` do `wrangler.jsonc`, que o wrangler roda antes de cada deploy)
+- comando de deploy: o padrão (`npx wrangler deploy`)
 - push na `main` publica em `forca.felipemfp.dev`; PRs ganham URL de preview
 
 Para checar a configuração sem publicar: `npx -y wrangler@4 deploy --dry-run`.
