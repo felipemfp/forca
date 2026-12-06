@@ -1,0 +1,227 @@
+# Tarefas: Forca — Desafio por link
+
+Plano: [`plan.md`](plan.md). Spec: [`../docs/ideas/forca-desafio.md`](../docs/ideas/forca-desafio.md).
+
+Testes: `node --test`. Build: `node scripts/build.js`.
+
+---
+
+## Phase 1: Derrubar os riscos
+
+## Task 1: Spike do preview no WhatsApp
+
+**Description:** Antes de escrever o jogo, provar que o WhatsApp mostra preview diferente por caminho e ignora o `#`. Publicar duas páginas estáticas descartáveis com `og:*` diferentes e PNGs feitos à mão, no host escolhido.
+
+**Acceptance criteria:**
+- [ ] `/d/7-0/` e `/d/7-6/` publicadas em https, cada uma com `og:title`, `og:description` e `og:image` (absoluta, PNG 1200×630, <300KB)
+- [ ] Coladas num chat do WhatsApp, as duas mostram previews diferentes, também com `#abc` no fim
+- [ ] Resultado registrado em `docs/ideas/forca-desafio.md` (premissas 1 e 2 marcadas ou o plano revisto)
+
+**Verification:**
+- [ ] Manual check: colar os 4 links (com e sem `#`) no WhatsApp Android e iOS e tirar print
+- [ ] `curl -s <url> | grep og:` mostra as tags certas
+
+**Dependencies:** None
+
+**Files likely touched:**
+- `spike/d/7-0/index.html`, `spike/d/7-6/index.html`, `spike/og/*.png`
+- `docs/ideas/forca-desafio.md`
+
+**Estimated scope:** Small
+
+## Task 2: Lista de palavras curada
+
+**Description:** Montar `src/words.js` com ~500–1000 substantivos/adjetivos comuns em PT-BR de 6–8 letras, a partir de uma lista de frequência com licença aberta, filtrada por script e revisada à mão.
+
+**Acceptance criteria:**
+- [ ] `src/words.js` exporta um array com ≥500 palavras, sem duplicatas, todas com 6–8 letras e só letras (com acento/cedilha permitidos)
+- [ ] Fonte e licença registradas em `src/words.LICENSE.md`
+- [ ] Script de filtro reprodutível em `scripts/filter-words.js`
+
+**Verification:**
+- [ ] Tests pass: `node --test test/words.test.js` (tamanho, charset, sem duplicata, sem maiúscula inicial de nome próprio)
+- [ ] Manual check: ler uma amostra aleatória de 50 e não encontrar verbo conjugado nem palavra rara
+
+**Dependencies:** None
+
+**Files likely touched:**
+- `scripts/filter-words.js`
+- `src/words.js`, `src/words.LICENSE.md`
+- `test/words.test.js`
+
+**Estimated scope:** Small
+
+### Checkpoint: Riscos
+- [ ] Preview por caminho confirmado (ou plano revisto com Felipe)
+- [ ] Lista aprovada
+- [ ] Revisão com Felipe antes de seguir
+
+---
+
+## Phase 2: Jogo jogável
+
+## Task 3: Núcleo do jogo (lógica pura)
+
+**Description:** Módulo sem DOM que guarda o estado da partida: palavra, letras chutadas, erros (máx. 6), ganhou/perdeu, e máscara de exibição com a grafia original. Escrever primeiro os testes de todas as formas de falhar (acento, cedilha, chute repetido, chute após fim de jogo).
+
+**Acceptance criteria:**
+- [ ] Chutar `A` em `MAÇÃS` revela `A` e `Ã`; chutar `C` revela `Ç`
+- [ ] Chute repetido não conta erro; chute após o fim não altera o estado
+- [ ] 6 erros = perdeu; todas as letras reveladas = ganhou
+
+**Verification:**
+- [ ] Tests pass: `node --test test/game.test.js` (escritos antes do código)
+
+**Dependencies:** None
+
+**Files likely touched:**
+- `src/game.js`
+- `test/game.test.js`
+
+**Estimated scope:** Small
+
+## Task 4: UI jogável com palavra aleatória
+
+**Description:** `index.html` que sorteia uma palavra da lista e permite jogar até o fim: boneco em SVG que avança a cada erro, teclado A–Z em tela com botões grandes, tela de fim com a palavra revelada e botão "jogar de novo".
+
+**Acceptance criteria:**
+- [ ] Partida completa (ganhar e perder) jogável só com o teclado em tela
+- [ ] Teclas já usadas ficam desabilitadas e marcadas como acerto/erro
+- [ ] Layout usável em 360px de largura, sem zoom
+
+**Verification:**
+- [ ] Manual check: jogar 3 partidas no celular (Chrome Android e Safari iOS)
+- [ ] Console sem erros
+
+**Dependencies:** Task 2, Task 3
+
+**Files likely touched:**
+- `index.html`, `src/ui.js`, `src/style.css`, `src/hangman.svg.js`
+
+**Estimated scope:** Medium
+
+## Task 5: Codificação do desafio no fragmento
+
+**Description:** `encode({word, name})` → payload e `decode(payload)` → `{word, name}` ou `null`, seguindo o contrato do link em `plan.md`. Também `challengePath(length, outcome)` → `/d/7-2/`.
+
+**Acceptance criteria:**
+- [ ] Ida e volta preserva palavra com acento/cedilha e nome com emoji
+- [ ] Payload truncado, vazio ou com lixo → `null` (nunca exceção)
+- [ ] A palavra não aparece legível no payload
+
+**Verification:**
+- [ ] Tests pass: `node --test test/challenge.test.js`
+
+**Dependencies:** None
+
+**Files likely touched:**
+- `src/challenge.js`
+- `test/challenge.test.js`
+
+**Estimated scope:** Small
+
+### Checkpoint: Jogo
+- [ ] `node --test` verde
+- [ ] Partida completa no celular
+- [ ] Revisão com Felipe
+
+---
+
+## Phase 3: Desafio e preview
+
+## Task 6: Fluxo de desafio (gerar link e abrir link)
+
+**Description:** Ao fim da partida, pedir o nome uma vez (guardado em `localStorage`), montar o link `/d/<n>-<e>/#<payload>` e o texto do WhatsApp com emoji, e compartilhar via Web Share API ou `wa.me/?text=`. Ao abrir um link de desafio, carregar a palavra do fragmento e mostrar "Fulano te desafiou".
+
+**Acceptance criteria:**
+- [ ] O link gerado, aberto em outro aparelho, carrega a mesma palavra e o nome
+- [ ] Sem Web Share API, o botão abre `wa.me` com o texto
+- [ ] `localStorage` indisponível não quebra o jogo (pede o nome toda vez)
+
+**Verification:**
+- [ ] Tests pass: `node --test test/share.test.js` (montagem do texto e do link)
+- [ ] Manual check: gerar no celular A, abrir no B
+
+**Dependencies:** Task 4, Task 5
+
+**Files likely touched:**
+- `src/share.js`, `src/ui.js`, `d/index.html` (shell que as páginas geradas reutilizam)
+- `test/share.test.js`
+
+**Estimated scope:** Medium
+
+## Task 7: Build das 25 páginas OG
+
+**Description:** `scripts/build.js` gera `dist/` com a home e as 24 páginas `/d/<6|7|8>-<0..6|x>/index.html`, cada uma com suas `og:*` e um PNG 1200×630 renderizado a partir de um template SVG. Escolher a lib de SVG→PNG pelo critério de "search before building" do CLAUDE.md.
+
+**Acceptance criteria:**
+- [ ] `dist/` contém exatamente 25 HTMLs e 25 PNGs
+- [ ] Cada HTML tem `og:image` absoluta apontando para um PNG que existe, <300KB
+- [ ] Cada página carrega o mesmo jogo (o fragmento continua funcionando)
+
+**Verification:**
+- [ ] Tests pass: `node --test test/build.test.js` (roda a build num diretório temporário e confere contagem, tags e tamanhos)
+- [ ] Manual check: abrir 3 PNGs e conferir o texto
+
+**Dependencies:** Task 5 (contrato do caminho)
+
+**Files likely touched:**
+- `scripts/build.js`, `scripts/og-template.js`
+- `test/build.test.js`, `package.json`
+
+**Estimated scope:** Medium
+
+## Task 8: Cadeia de respostas
+
+**Description:** Quem termina um desafio recebe o próprio link de resposta (mesma palavra, caminho do seu desfecho, seu nome) e o texto "Respondi o desafio de Fulano: 1 erro".
+
+**Acceptance criteria:**
+- [ ] A resposta gera um link com a mesma palavra e o caminho do novo desfecho
+- [ ] O texto cita quem desafiou
+- [ ] Uma cadeia A → B → C funciona com a mesma palavra
+
+**Verification:**
+- [ ] Tests pass: `node --test test/share.test.js` (casos de resposta)
+- [ ] Manual check: cadeia de 3 aparelhos ou abas
+
+**Dependencies:** Task 6
+
+**Files likely touched:**
+- `src/share.js`, `src/ui.js`
+- `test/share.test.js`
+
+**Estimated scope:** Small
+
+### Checkpoint: Desafio
+- [ ] `node --test` verde, `node scripts/build.js` limpo
+- [ ] Fluxo completo desafio → resposta funcionando
+- [ ] Revisão com Felipe
+
+---
+
+## Phase 4: No ar
+
+## Task 9: Deploy e verificação final no WhatsApp
+
+**Description:** Publicar `dist/` no host escolhido na Task 1, com deploy automático a partir da `main`, e repetir a checagem de preview para todos os desfechos de um tamanho.
+
+**Acceptance criteria:**
+- [ ] Site no ar em https, deploy automático na `main`
+- [ ] Previews de `/d/7-0/` até `/d/7-x/` corretos no WhatsApp
+- [ ] Jogo funciona no navegador embutido do WhatsApp (Android e iOS)
+- [ ] README com a URL, como rodar os testes e como fazer a build
+
+**Verification:**
+- [ ] Manual check: prints dos previews e de uma partida dentro do WhatsApp
+- [ ] CI rodando `node --test` e a build
+
+**Dependencies:** Task 7, Task 8
+
+**Files likely touched:**
+- `.github/workflows/deploy.yml`, `README.md`
+
+**Estimated scope:** Small
+
+### Checkpoint: Completo
+- [ ] Todos os critérios do MVP atendidos
+- [ ] Pronto para revisão

@@ -1,0 +1,74 @@
+# Implementation Plan: Forca — Desafio por link
+
+Source spec: [`docs/ideas/forca-desafio.md`](../docs/ideas/forca-desafio.md)
+
+## Overview
+
+Site estático de forca em PT-BR: palavra aleatória de 6–8 letras, desafio enviado por link no WhatsApp, preview que muda conforme o resultado (25 páginas OG pré-geradas), palavra e nome do desafiante no `#` do link, e cadeia de respostas sem backend.
+
+## Architecture Decisions
+
+- **Vanilla:** HTML + CSS + JS em ES modules, sem framework e sem bundler. O que roda no navegador é exatamente o que está no repo.
+- **Testes:** `node --test` (runner nativo do Node, sem dependência). A lógica pura (`src/game.js`, `src/challenge.js`, `src/words.js`) não toca no DOM, então é testada direto no Node.
+- **Build = gerar páginas OG:** um script Node (`scripts/build.js`) gera `dist/` com a home, as 24 páginas `/d/<n>-<e>/index.html` e os PNGs. Como renderizar SVG→PNG fica decidido na Task 7 (candidato: `@resvg/resvg-js` como devDependency, sem binário nativo de sistema).
+- **Contrato do link (congelado na Task 5, antes da UI depender dele):** `/d/<tamanho>-<desfecho>/#<payload>`, com `desfecho` ∈ `0..6 | x` (x = perdeu) e `payload` = base64url(XOR(palavra UTF-8)) + `.` + base64url(nome). Payload inválido → abre a home com partida nova, nunca uma tela quebrada.
+- **Normalização:** comparação por letra sem diacrítico (`NFD` + remover `\p{M}`); a exibição mantém a grafia original.
+- **Hospedagem:** estática (Cloudflare Pages ou GitHub Pages), decidida na Task 1 porque o spike precisa de uma URL https pública.
+
+## Task List
+
+Detalhes, critérios e verificação em [`todo.md`](todo.md).
+
+### Phase 1: Derrubar os riscos
+- [ ] Task 1: Spike do preview no WhatsApp
+- [ ] Task 2: Lista de palavras curada
+
+### Checkpoint: Riscos
+- [ ] Preview por caminho confirmado no WhatsApp (Android e iOS), ou plano revisto
+- [ ] Lista com ≥500 palavras revisadas
+
+### Phase 2: Jogo jogável
+- [ ] Task 3: Núcleo do jogo (lógica pura)
+- [ ] Task 4: UI jogável com palavra aleatória
+- [ ] Task 5: Codificação do desafio no fragmento
+
+### Checkpoint: Jogo
+- [ ] `node --test` verde
+- [ ] Partida completa jogável no navegador do celular
+
+### Phase 3: Desafio e preview
+- [ ] Task 6: Fluxo de desafio (gerar link e abrir link)
+- [ ] Task 7: Build das 25 páginas OG
+- [ ] Task 8: Cadeia de respostas
+
+### Checkpoint: Desafio
+- [ ] Link gerado no jogo abre a mesma palavra em outro aparelho
+- [ ] Preview correto para cada desfecho
+
+### Phase 4: No ar
+- [ ] Task 9: Deploy e verificação final no WhatsApp
+
+### Checkpoint: Completo
+- [ ] Todos os critérios do MVP atendidos
+- [ ] Pronto para revisão
+
+## Parallelization
+
+- Task 2 (lista) é independente de tudo, exceto a Task 4, que consome a lista.
+- Tasks 3 e 5 são lógica pura sem arquivos em comum: dá para rodar em paralelo.
+- A Task 7 depende só do contrato do link (Task 5) e pode andar junto com a Task 6.
+
+## Risks and Mitigations
+
+| Risk | Impact | Mitigation |
+|------|--------|------------|
+| WhatsApp guarda o preview em cache por domínio ou ignora a diferença de caminho | High | Task 1 vem primeiro e valida antes de qualquer código de jogo. Plano B: aceitar um preview genérico (variação "mais simples"). |
+| Lista de palavras ruim (verbos conjugados, nomes próprios, palavras raras) | High | Script de filtro + revisão manual + teste que trava as regras de formato |
+| Navegador embutido do WhatsApp quebra algo (Web Share, `localStorage`) | Med | Fallback: `wa.me/?text=`; `localStorage` envolto em try/catch |
+| Acentos tratados errado | Med | Testes de normalização escritos antes do código (Task 3) |
+| Licença da lista de frequência não permite redistribuir | Med | Escolher a fonte na Task 2 e registrar a licença no repo |
+
+## Open Questions
+
+- Fonte da lista de palavras e licença (Task 2).
+- Host e domínio (Task 1).
