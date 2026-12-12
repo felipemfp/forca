@@ -14,11 +14,15 @@ export function resultLine(outcome) {
   return `acertei com ${plural(outcome, 'erro', 'erros')} ${bar(outcome)}`;
 }
 
-/** The message sent to WhatsApp. The link goes last, on its own, so WhatsApp builds the preview from it. */
-export function shareText({ length, outcome, url, challenger }) {
+/**
+ * The message sent to WhatsApp. The link goes last, on its own, so WhatsApp builds the preview from it.
+ * day ("12/12") is set when this is the word of the day.
+ */
+export function shareText({ length, outcome, url, challenger, day }) {
   const line = resultLine(outcome);
-  if (challenger) return `Respondi o desafio de ${challenger} na Forca: ${line}.\nPalavra de ${length} letras. Sua vez:\n${url}`;
-  return `Forca: palavra de ${length} letras, ${line}.\nDuvido você acertar:\n${url}`;
+  const game = day ? `Forca do dia ${day}` : 'Forca';
+  if (challenger) return `Respondi o desafio de ${challenger} na ${game}: ${line}.\nPalavra de ${length} letras. Sua vez:\n${url}`;
+  return `${game}: palavra de ${length} letras, ${line}.\nDuvido você acertar:\n${url}`;
 }
 
 export function whatsappUrl(text) {

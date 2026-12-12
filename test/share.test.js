@@ -53,3 +53,15 @@ test('og copy exists for every page and never reveals more than length and resul
   assert.match(ogCopy(7, 'x').description, /Não consegui/);
   assert.match(ogCopy(7, 0).description, /sem errar/);
 });
+
+const DAILY_BASE = { length: 8, outcome: 1, url: 'https://x.dev/d/8-1/#abc' };
+
+test('word of the day message says which day it is, with the link still last', () => {
+  const t = shareText({ ...DAILY_BASE, day: '12/12' });
+  assert.match(t, /^Forca do dia 12\/12: palavra de 8 letras, acertei com 1 erro/);
+  assert.ok(t.endsWith(DAILY_BASE.url));
+});
+
+test('reply on the word of the day keeps both the challenger and the day', () => {
+  assert.match(shareText({ ...DAILY_BASE, day: '12/12', challenger: 'Zé' }), /^Respondi o desafio de Zé na Forca do dia 12\/12: /);
+});
