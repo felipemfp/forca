@@ -76,9 +76,9 @@ test('home hint: first time, with a best score, and under way', () => {
 
 test('end panel: between words and when the doll dies', () => {
   const won = type(newRun('janela'), 'qjanel');
-  assert.deepEqual(runEnd(won, 1), { title: 'Acertou! 1 palavra até agora.', note: 'Restam 5 chances.' });
+  assert.deepEqual(runEnd(won, 1), { title: 'Acertou! 1 palavra até agora.', note: '' });
   const second = type(nextRunWord(won, 'tomate'), 'qwrztomae');
-  assert.deepEqual(runEnd(second, 2), { title: 'Acertou! 2 palavras até agora.', note: 'Resta 1 chance.' });
+  assert.deepEqual(runEnd(second, 2), { title: 'Acertou! 2 palavras até agora.', note: '' });
   const dead = type(nextRunWord(won, 'tomate'), 'qwrzx');
   assert.deepEqual(runEnd(dead, 1), { title: 'Fim do desafio: 1 palavra.', note: 'É o seu recorde!' });
   assert.deepEqual(runEnd(dead, 8), { title: 'Fim do desafio: 1 palavra.', note: 'Seu recorde: 8 palavras.' });

@@ -172,6 +172,7 @@ function render() {
   $('score').textContent = run ? (best() ? `Recorde: ${best()}` : '') : scoreLine(won().length);
   $('gallows').innerHTML = hangmanSvg(state.errors, { body: s === 'lost' ? '#c2410c' : '#1f1b16' });
   const left = MAX_ERRORS - state.errors;
+  // The doll shows this on screen; only screen readers get it in words.
   $('lives').textContent = over ? '' : `${left} ${left === 1 ? 'chance' : 'chances'}`;
   $('wrong').textContent = wrongLetters(state).join(' ');
 

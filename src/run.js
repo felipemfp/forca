@@ -61,10 +61,7 @@ export function runHint(run, best) {
 export function runEnd(run, best) {
   const game = runGame(run);
   const score = runScore(run);
-  if (status(game) === 'won') {
-    const left = MAX_ERRORS - game.errors;
-    return { title: `Acertou! ${words(score)} até agora.`, note: left === 1 ? 'Resta 1 chance.' : `Restam ${left} chances.` };
-  }
+  if (status(game) === 'won') return { title: `Acertou! ${words(score)} até agora.`, note: '' };
   const note = !best ? '' : score >= best ? 'É o seu recorde!' : `Seu recorde: ${words(best)}.`;
   return { title: `Fim do desafio: ${words(score)}.`, note };
 }
