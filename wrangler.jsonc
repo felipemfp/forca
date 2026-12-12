@@ -16,6 +16,8 @@
   },
   // Custom domain: Cloudflare creates the DNS record and certificate on deploy (as in ondepassa).
   "routes": [{ "pattern": "forca.felipemfp.dev", "custom_domain": true }],
+  // With a custom domain, workers.dev URLs default to off and pull requests get no link. Turn on only the preview ones.
+  "preview_urls": true,
   // Required by `wrangler preview`, which Workers Builds runs for pull requests. May stay empty.
   "previews": {}
 }
