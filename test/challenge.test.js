@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { encodeChallenge, decodeChallenge, challengePath, challengeUrl, parseHash, cleanName } from '../src/challenge.js';
+import { runUrl, parseRunHash, RUN_PAGES, encodeChallenge, decodeChallenge, challengePath, challengeUrl, parseHash, cleanName } from '../src/challenge.js';
 
 test('round trip keeps accents, cedilla and an emoji name', () => {
   const c = { word: 'coração', name: 'Zé 🦁' };
@@ -79,4 +79,40 @@ test('parseHash accepts with or without #, returns null for nothing', () => {
   assert.deepEqual(parseHash(p), { word: 'janela', name: '' });
   assert.equal(parseHash(''), null);
   assert.equal(parseHash('#'), null);
+});
+
+test('run link round trip: every word in order, name and score; the page is the score', () => {
+  const run = { words: ['coração', 'janela', 'quinze'], name: 'Zé 🦁', score: 2 };
+  const url = runUrl('https://x.dev', run);
+  assert.match(url, /^https:\/\/x\.dev\/r\/2\/#2\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
+  assert.deepEqual(parseRunHash(new URL(url).hash), run);
+  const anonymous = { ...run, name: '' };
+  const plain = runUrl('https://x.dev', anonymous);
+  assert.match(plain, /#2\.[A-Za-z0-9_-]+$/, 'no empty part: a chat app could cut the link at two dots');
+  assert.deepEqual(parseRunHash(new URL(plain).hash), anonymous);
+});
+
+test('a score past the last page uses the last page but keeps the real number', () => {
+  const words = Array.from({ length: 60 }, (_, i) => 'abacax' + String.fromCharCode(97 + (i % 26)) + (i >= 26 ? String.fromCharCode(97 + Math.floor(i / 26)) : ''));
+  const url = runUrl('https://x.dev', { words, name: '', score: 45 });
+  assert.ok(url.startsWith(`https://x.dev/r/${RUN_PAGES}/#`), url);
+  assert.equal(parseRunHash(new URL(url).hash).score, 45);
+});
+
+test('word links and run links are never taken for each other, and bad run links are null', () => {
+  const good = new URL(runUrl('https://x.dev', { words: ['janela', 'quinze'], name: 'Ana', score: 1 })).hash;
+  assert.equal(parseHash(good), null);
+  assert.equal(parseRunHash('#' + encodeChallenge({ word: 'janela', name: 'Ana' })), null);
+  const [, w, n] = good.slice(1).split('.');
+  for (const bad of ['', '#', '..', '1', '1.', `0.${w}.${n}`, `2.${w}.${n}`, `-1.${w}.${n}`, `1x.${w}.${n}`, `${w}.${n}`, `1.${w}.!`, `1.!.${n}`, `1.${w.slice(0, 5)}.${n}`, `1.${w}.${n}.1`]) assert.equal(parseRunHash(bad), null, bad);
+  const twice = new URL(runUrl('https://x.dev', { words: ['janela', 'janela'], name: '', score: 1 })).hash;
+  assert.equal(parseRunHash(twice), null);
+});
+
+test('a run link longer than any real run is refused: every key press would have to read it again', () => {
+  const letters = 'abcdefghij';
+  const words = Array.from({ length: 1001 }, (_, i) => 'zz' + [...String(i).padStart(4, '0')].map((d) => letters[d]).join(''));
+  const hash = (n) => new URL(runUrl('https://x.dev', { words: words.slice(0, n), name: '', score: 1 })).hash;
+  assert.equal(parseRunHash(hash(1000)).words.length, 1000);
+  assert.equal(parseRunHash(hash(1001)), null);
 });

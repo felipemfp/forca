@@ -1,5 +1,5 @@
-// Writes dist/: the home page, one page per challenge result (/d/<length>-<outcome>/), their preview images, and
-// the game's static files. Every page is the same game shell; only the <head> preview tags differ, because
+// Writes dist/: the home page, one page per challenge result (/d/<length>-<outcome>/) and per run score (/r/<score>/),
+// their preview images, and the game's static files. Every page is the same game shell; only the <head> preview tags differ, because
 // WhatsApp reads those from the path and never sees the #fragment that carries the word.
 //
 //   node scripts/build.js            -> dist/
@@ -9,8 +9,8 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ogCopy, HOME_COPY, OUTCOMES } from '../src/share.js';
-import { challengePath } from '../src/challenge.js';
+import { ogCopy, runOgCopy, HOME_COPY, OUTCOMES } from '../src/share.js';
+import { challengePath, runPath, RUN_PAGES } from '../src/challenge.js';
 import { hangmanSvg } from '../src/hangman.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,7 +22,7 @@ const PNG_MAGIC = '89504e47';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** Every page the build writes: the home plus one per (length, outcome). */
+/** Every page the build writes: the home plus one per (length, outcome) and one per run score. */
 export function pages() {
   const list = [{ path: '/', image: 'home', copy: HOME_COPY, card: { ...HOME_COPY, length: 7, errors: 0, label: 'Palavras de 6 a 8 letras' } }];
   for (const length of LENGTHS) {
@@ -35,6 +35,10 @@ export function pages() {
         card: { headline: copy.headline, subline: copy.subline, length, errors: o === 'x' ? 6 : o, label: `Palavra de ${length} letras` },
       });
     }
+  }
+  for (let score = 1; score <= RUN_PAGES; score++) {
+    const copy = runOgCopy(score);
+    list.push({ path: runPath(score), image: `r-${score}`, copy, card: { headline: copy.headline, subline: copy.subline, length: null, errors: 6, label: 'Modo desafio' } });
   }
   return list;
 }

@@ -17,12 +17,14 @@ after(() => rmSync(out, { recursive: true, force: true }));
 
 const og = (html, prop) => html.match(new RegExp(`<meta property="og:${prop}" content="([^"]*)">`))?.[1];
 
-test('22 pages: home plus 3 lengths x 7 outcomes, each with its own image', () => {
-  assert.equal(pages().length, 22);
-  assert.equal(readdirSync(join(out, 'og')).length, 22);
+test('52 pages: home, 3 lengths x 7 outcomes and 30 run scores, each with its own image', () => {
+  assert.equal(pages().length, 52);
+  assert.equal(readdirSync(join(out, 'og')).length, 52);
   assert.equal(readdirSync(join(out, 'd')).length, 21);
   for (const l of [6, 7, 8]) for (const o of [0, 1, 2, 3, 4, 5, 'x']) assert.ok(existsSync(join(out, 'd', `${l}-${o}`, 'index.html')), `${l}-${o}`);
   assert.ok(!existsSync(join(out, 'd', '7-6')));
+  for (const s of [1, 15, 30]) assert.ok(existsSync(join(out, 'r', String(s), 'index.html')), `r/${s}`);
+  assert.equal(readdirSync(join(out, 'r')).length, 30);
 });
 
 test('every page has absolute og tags pointing at its own existing image', () => {
