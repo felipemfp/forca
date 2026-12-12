@@ -33,3 +33,17 @@ export function parseDaily(text, day) {
     return [];
   }
 }
+
+/** The guesses to play on from: another tab may have played this day's word since this one was drawn. */
+export function syncDaily(text, day, guessed) {
+  const saved = parseDaily(text, day);
+  return saved.length ? saved : guessed;
+}
+
+/** The text to save. Days only move forward: a tab still on yesterday's word must not erase today's result. */
+export function saveDaily(text, day, guessed) {
+  try {
+    if (JSON.parse(text)?.day > day) return text;
+  } catch { /* nothing readable saved */ }
+  return JSON.stringify({ day, guessed });
+}

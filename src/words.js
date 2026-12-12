@@ -114,7 +114,6 @@ export const WORDS = [
   'cartaz',
   'carteira',
   'carteiro',
-  'carvalho',
   'carvão',
   'casaco',
   'casado',

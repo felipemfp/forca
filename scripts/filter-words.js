@@ -201,6 +201,8 @@ const EXCLUDE = [
   'amanhã', 'melhor',
   // club names, religion-specific
   'comunhão', 'cristão', 'grêmio', 'tricolor',
+  // euphemism for a swear word
+  'carvalho',
   // second pass: dull bureaucratic words, names and loanwords near the cut
   'colocada', 'filipe', 'freire', 'layout', 'márcio', 'matriz', 'módulo',
   'núcleo', 'operação', 'oposição', 'percurso', 'postagem', 'prévio',

@@ -17,7 +17,7 @@ O caminho escolhe uma das 21 páginas pré-geradas, e é dele que o WhatsApp mon
 
 ## Palavra do dia e progresso
 
-- **Palavra do dia:** uma por dia, igual para todo mundo, com uma tentativa só. Vira à meia-noite de São Paulo. Sai de `src/daily-words.js` pela data (`src/daily.js`), sem servidor. A ordem da lista é congelada: para estender, só acrescente no fim. São 366 palavras; depois disso a lista recomeça.
+- **Palavra do dia:** uma por dia, igual para todo mundo, com uma tentativa só. Vira à meia-noite de São Paulo. Sai de `src/daily-words.js` pela data (`src/daily.js`), sem servidor. A ordem da lista é congelada: para estender, só acrescente no fim, e antes de 2027-12-13, quando as 366 palavras acabam e a lista recomeça (depois disso, mudar o tamanho muda a palavra de todos os dias).
 - **Palavra livre:** sorteada entre as que o jogador ainda não acertou (`src/progress.js`). As que ele errou podem voltar. Quando acertar todas, o sorteio recomeça. Nenhuma palavra do dia está na lista livre, e um teste garante isso.
 - **Desafio por link:** joga a palavra do link mesmo que ela já tenha sido acertada, e não conta duas vezes.
 - **Onde fica salvo:** no `localStorage` do navegador (`forca:won`, `forca:daily`). O navegador de dentro do WhatsApp, o Safari e o Chrome têm cada um o seu, e limpar os dados do site zera a contagem.
@@ -48,4 +48,4 @@ Para checar a configuração sem publicar: `npx -y wrangler@4 deploy --dry-run`.
 
 ## Lista de palavras
 
-`src/words.js` (819 palavras, jogo livre) é gerado por `scripts/filter-words.js`, que desconta as de `src/daily-words.js`; fonte, licença e o comando para regerar estão em [src/words.LICENSE.md](src/words.LICENSE.md).
+`src/words.js` (818 palavras, jogo livre) é gerado por `scripts/filter-words.js`, que desconta as de `src/daily-words.js`; fonte, licença e o comando para regerar estão em [src/words.LICENSE.md](src/words.LICENSE.md).
