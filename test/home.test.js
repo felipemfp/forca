@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { route, dailyHint, freeHint } from '../src/home.js';
-import { encodeChallenge } from '../src/challenge.js';
+import { encodeChallenge, runUrl } from '../src/challenge.js';
 
 const hash = '#' + encodeChallenge({ word: 'janela', name: 'Ana' });
 
@@ -40,4 +40,9 @@ test('free words hint: new or under way', () => {
 
 test('the challenge run is a mode the history entry can hold', () => {
   assert.deepEqual(route('', { mode: 'run' }), { view: 'run' });
+});
+
+test('a run link opens its run, whatever the history says', () => {
+  const link = { words: ['janela', 'quinze'], name: 'Ana', score: 1 };
+  assert.deepEqual(route(new URL(runUrl('https://x.dev', link)).hash, { mode: 'free' }), { view: 'run', runLink: link });
 });

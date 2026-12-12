@@ -1,5 +1,6 @@
 // Every piece of copy that leaves the game: the WhatsApp message and the preview of each challenge page.
 import { MAX_ERRORS } from './game.js';
+import { RUN_PAGES } from './challenge.js';
 
 /** Page outcomes: won with 0-5 errors, or lost ('x', the 6th error). */
 export const OUTCOMES = [0, 1, 2, 3, 4, 5, 'x'];
@@ -25,9 +26,12 @@ export function shareText({ length, outcome, url, challenger, day }) {
   return `${game}: palavra de ${length} letras, ${line}.\nDuvido você acertar:\n${url}`;
 }
 
-/** The message for a finished challenge run. It links to the home page: the run has no word of its own to pass on. */
-export function runShareText({ score, url }) {
-  return `Modo desafio da Forca: acertei ${plural(score, 'palavra', 'palavras')} com um boneco só 💀\nDuvido você passar disso:\n${url}`;
+/** The message for a finished challenge run. rival ({ name, score }) is who sent the link this run came from. */
+export function runShareText({ score, url, rival }) {
+  const made = `acertei ${plural(score, 'palavra', 'palavras')}`;
+  if (!rival) return `Modo desafio da Forca: ${made} com um boneco só 💀\nAs palavras são as mesmas para você. Duvido passar disso:\n${url}`;
+  const whose = rival.name ? `de ${rival.name} na` : 'da';
+  return `Respondi o desafio ${whose} Forca: ${made}, contra ${rival.score}.\nAs palavras são as mesmas. Sua vez:\n${url}`;
 }
 
 export function whatsappUrl(text) {
@@ -45,6 +49,13 @@ export function ogCopy(length, outcome) {
   }
   const errors = plural(outcome, 'erro', 'erros');
   return { title, description: `Acertei com ${errors}. Consegue fazer melhor?`, headline: `Acertei com ${errors}.`, subline: 'Consegue fazer melhor?' };
+}
+
+/** Preview copy for /r/<score>/. The last page serves every higher score too. */
+export function runOgCopy(score) {
+  const last = score === RUN_PAGES;
+  const made = `Acertei ${plural(score, 'palavra', 'palavras')}${last ? ' ou mais' : ''}`;
+  return { title: 'Modo desafio da Forca', description: `${made} com um boneco só. Consegue passar?`, headline: last ? `Acertei ${score} ou mais.` : `${made}.`, subline: 'Consegue passar?' };
 }
 
 export const HOME_COPY = {

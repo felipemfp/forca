@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resultLine, shareText, runShareText, whatsappUrl, ogCopy, OUTCOMES } from '../src/share.js';
+import { resultLine, shareText, runShareText, runOgCopy, whatsappUrl, ogCopy, OUTCOMES } from '../src/share.js';
 
 const URL_ = 'https://forca.felipemfp.dev/d/7-2/#abc.def';
 
@@ -66,7 +66,16 @@ test('reply on the word of the day keeps both the challenger and the day', () =>
   assert.match(shareText({ ...DAILY_BASE, day: '12/12', challenger: 'Zé' }), /^Respondi o desafio de Zé na Forca do dia 12\/12: /);
 });
 
-test('the challenge run message carries the score and the link on its own', () => {
-  assert.equal(runShareText({ score: 1, url: 'https://x.dev/' }), 'Modo desafio da Forca: acertei 1 palavra com um boneco só 💀\nDuvido você passar disso:\nhttps://x.dev/');
-  assert.match(runShareText({ score: 7, url: 'https://x.dev/' }), /acertei 7 palavras/);
+test('the challenge run message says the words are the same, and a reply compares the scores', () => {
+  const url = 'https://x.dev/r/1/#a.b.1';
+  assert.equal(runShareText({ score: 1, url }), `Modo desafio da Forca: acertei 1 palavra com um boneco só 💀\nAs palavras são as mesmas para você. Duvido passar disso:\n${url}`);
+  assert.equal(runShareText({ score: 7, url, rival: { name: 'Ana', score: 5 } }), `Respondi o desafio de Ana na Forca: acertei 7 palavras, contra 5.\nAs palavras são as mesmas. Sua vez:\n${url}`);
+  assert.match(runShareText({ score: 7, url, rival: { name: '', score: 5 } }), /^Respondi o desafio da Forca: acertei 7 palavras, contra 5\./);
+});
+
+test('run preview copy: singular, plural and the open-ended last page', () => {
+  assert.equal(runOgCopy(1).headline, 'Acertei 1 palavra.');
+  assert.equal(runOgCopy(12).headline, 'Acertei 12 palavras.');
+  assert.equal(runOgCopy(30).headline, 'Acertei 30 ou mais.'); // the longer form does not fit the image
+  assert.match(runOgCopy(30).description, /^Acertei 30 palavras ou mais com um boneco só/);
 });

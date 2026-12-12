@@ -1,14 +1,16 @@
 // What to open for an address, and the copy of the home page's choices. Pure: app.js does the drawing.
-import { parseHash } from './challenge.js';
+import { parseHash, parseRunHash } from './challenge.js';
 import { resultLine } from './share.js';
 
 /**
- * A friend's link opens its word directly. Otherwise the history entry says which game was chosen, so reload and
+ * A friend's link opens its word or run directly. Otherwise the history entry says which game was chosen, so reload and
  * the back button return to it; with no choice made, it is the home page.
  */
 export function route(hash, historyState) {
   const challenge = parseHash(hash);
   if (challenge) return { view: 'challenge', challenge };
+  const runLink = parseRunHash(hash);
+  if (runLink) return { view: 'run', runLink };
   const mode = historyState?.mode;
   return { view: ['daily', 'run', 'free'].includes(mode) ? mode : 'home' };
 }

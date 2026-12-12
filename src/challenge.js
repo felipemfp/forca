@@ -64,3 +64,37 @@ export function challengePath(length, outcome) {
 export function challengeUrl(origin, { word, name, outcome }) {
   return `${origin}${challengePath([...word.normalize('NFC')].length, outcome)}#${encodeChallenge({ word, name })}`;
 }
+
+// The run link: /r/<score>/#<score>.<words>[.<name>]. The words are the whole sequence, in order, disguised like the
+// single word above. Starting with the number tells it from a word link.
+
+/** There is a preview page for each score up to this one; the last also serves everything above it. */
+export const RUN_PAGES = 30;
+
+/** More words than the game has. */
+const RUN_WORDS_MAX = 1000;
+
+export const runPath = (score) => `/r/${Math.min(score, RUN_PAGES)}/`;
+
+export function runUrl(origin, { words, name, score }) {
+  const w = toBase64Url(xor(new TextEncoder().encode(words.join(' ').normalize('NFC'))));
+  const n = cleanName(name);
+  return `${origin}${runPath(score)}#${score}.${w}${n ? `.${toBase64Url(new TextEncoder().encode(n))}` : ''}`;
+}
+
+/** { words, name, score } or null for anything that is not a valid run link. Never throws. */
+export function parseRunHash(text) {
+  const parts = String(text ?? '').replace(/^#/, '').split('.');
+  if (parts.length < 2 || parts.length > 3 || !/^[1-9]\d{0,3}$/.test(parts[0])) return null;
+  try {
+    const words = decodeUtf8(xor(fromBase64Url(parts[1]))).normalize('NFC').split(' ');
+    if (words.length > RUN_WORDS_MAX) return null;
+    const name = parts[2] === undefined ? '' : cleanName(decodeUtf8(fromBase64Url(parts[2])));
+    const score = Number(parts[0]);
+    // A run ends on a word that was not won, so there is always one more word than the score.
+    if (!words.every((w) => WORD_RE.test(w)) || new Set(words).size !== words.length || score >= words.length) return null;
+    return { words, name, score };
+  } catch {
+    return null;
+  }
+}
