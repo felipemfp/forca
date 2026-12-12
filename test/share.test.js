@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resultLine, shareText, whatsappUrl, ogCopy, OUTCOMES } from '../src/share.js';
+import { resultLine, shareText, runShareText, whatsappUrl, ogCopy, OUTCOMES } from '../src/share.js';
 
 const URL_ = 'https://forca.felipemfp.dev/d/7-2/#abc.def';
 
@@ -64,4 +64,9 @@ test('word of the day message says which day it is, with the link still last', (
 
 test('reply on the word of the day keeps both the challenger and the day', () => {
   assert.match(shareText({ ...DAILY_BASE, day: '12/12', challenger: 'Zé' }), /^Respondi o desafio de Zé na Forca do dia 12\/12: /);
+});
+
+test('the challenge run message carries the score and the link on its own', () => {
+  assert.equal(runShareText({ score: 1, url: 'https://x.dev/' }), 'Modo desafio da Forca: acertei 1 palavra com um boneco só 💀\nDuvido você passar disso:\nhttps://x.dev/');
+  assert.match(runShareText({ score: 7, url: 'https://x.dev/' }), /acertei 7 palavras/);
 });

@@ -24,8 +24,9 @@ export function hangmanSvg(errors, { gallows = '#5b5346', body = '#1f1b16', widt
   const n = Math.max(0, Math.min(MAX_ERRORS, errors));
   const size = width ? ` width="${width}" height="${height}"` : '';
   const label = title ? `<title>${title}</title>` : '';
+  // The box starts at -7 so that the drawing, which spans x 16 to 170, sits in its middle.
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240"${size} role="img" aria-label="${title}">${label}` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-7 0 200 240"${size} role="img" aria-label="${title}">${label}` +
     `<g fill="none" stroke-width="8" stroke-linecap="round" stroke="${gallows}">${GALLOWS.join('')}</g>` +
     `<g fill="none" stroke-width="8" stroke-linecap="round" stroke="${body}">${PARTS.slice(0, n).join('')}</g>` +
     '</svg>'
