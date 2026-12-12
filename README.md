@@ -17,6 +17,7 @@ O caminho escolhe uma das 21 páginas pré-geradas, e é dele que o WhatsApp mon
 
 ## Palavra do dia e progresso
 
+- **Página inicial:** `/` deixa escolher entre a palavra do dia e as palavras livres. Um link de desafio pula essa tela e abre direto no jogo. A escolha fica no histórico do navegador (`src/home.js`), então o botão voltar leva para a página inicial e recarregar mantém o jogo aberto; na palavra livre, recarregar sorteia outra.
 - **Palavra do dia:** uma por dia, igual para todo mundo, com uma tentativa só. Vira à meia-noite de São Paulo. Sai de `src/daily-words.js` pela data (`src/daily.js`), sem servidor. A ordem da lista é congelada: para estender, só acrescente no fim, e antes de 2027-12-13, quando as 366 palavras acabam e a lista recomeça (depois disso, mudar o tamanho muda a palavra de todos os dias).
 - **Palavra livre:** sorteada entre as que o jogador ainda não acertou (`src/progress.js`). As que ele errou podem voltar. Quando acertar todas, o sorteio recomeça. Nenhuma palavra do dia está na lista livre, e um teste garante isso.
 - **Desafio por link:** joga a palavra do link mesmo que ela já tenha sido acertada, e não conta duas vezes.

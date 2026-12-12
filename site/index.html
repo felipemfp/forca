@@ -12,13 +12,29 @@
 </head>
 <body>
 <main class="app">
+  <section class="home" id="home" hidden>
+    <h1 class="brand">FORCA</h1>
+    <div class="home-art" id="home-art" aria-hidden="true"></div>
+    <p class="score" id="home-score"></p>
+    <button class="choice daily" id="play-daily" type="button">
+      <strong id="daily-title">Palavra do dia</strong>
+      <span id="daily-hint"></span>
+    </button>
+    <button class="choice" id="play-free" type="button">
+      <strong>Palavras livres</strong>
+      <span id="free-hint"></span>
+    </button>
+  </section>
+
+  <p class="sr-only" id="announce" aria-live="assertive"></p>
+
+  <div class="game" id="game" hidden>
   <header class="top">
-    <a class="brand" href="/">FORCA</a>
-    <p class="challenge" id="challenge" hidden></p>
     <div class="bar">
+      <button class="back" id="back" type="button">← Início</button>
       <p class="score" id="score"></p>
-      <button class="mode" id="mode" type="button">Palavra do dia</button>
     </div>
+    <p class="challenge" id="challenge" hidden></p>
   </header>
 
   <div class="board">
@@ -31,7 +47,6 @@
 
   <p class="word" id="word" aria-hidden="true"></p>
   <p class="sr-only" id="word-sr"></p>
-  <p class="sr-only" id="announce" aria-live="assertive"></p>
 
   <section class="end" id="end" hidden>
     <p class="result" id="result"></p>
@@ -45,10 +60,11 @@
       <button class="btn" id="copy" type="button">Copiar link</button>
       <button class="btn" id="more" type="button" hidden>Outras opções</button>
     </div>
-    <button class="btn ghost" id="again" type="button">Jogar outra palavra</button>
+    <button class="btn ghost" id="again" type="button">Jogar palavra livre</button>
   </section>
 
   <div class="keyboard" id="keyboard" role="group" aria-label="Teclado"></div>
+  </div>
 
   <noscript><p class="noscript">A Forca precisa de JavaScript ligado.</p></noscript>
 </main>

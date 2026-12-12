@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { gameDate, dailyWord, dayLabel, parseDaily, syncDaily, saveDaily, DAILY_START } from '../src/daily.js';
+import { gameDate, dailyWord, dayLabel, parseDaily, syncDaily, saveDaily, linkDay, DAILY_START } from '../src/daily.js';
 import { DAILY_WORDS } from '../src/daily-words.js';
 import { WORDS } from '../src/words.js';
 import { encodeChallenge, decodeChallenge } from '../src/challenge.js';
@@ -67,4 +67,16 @@ test('a tab still on yesterday never overwrites the result of today', () => {
   assert.deepEqual(parseDaily(saveDaily(today, '2026-12-13', ['t', 'a']), '2026-12-13'), ['t', 'a']);
   assert.deepEqual(parseDaily(saveDaily(today, '2026-12-14', ['c']), '2026-12-14'), ['c']);
   assert.deepEqual(parseDaily(saveDaily('{', '2026-12-12', ['r']), '2026-12-12'), ['r']);
+});
+
+test("a link to a past word of the day stays on the day it was played, so midnight gives no second try", () => {
+  const played = JSON.stringify({ day: '2026-12-12', guessed: ['b', 'c'] });
+  assert.equal(linkDay(played, dailyWord('2026-12-12'), '2026-12-13'), '2026-12-12');
+  assert.equal(linkDay(played, dailyWord('2026-12-13'), '2026-12-13'), '2026-12-13');
+  assert.equal(linkDay(played, 'janela', '2026-12-13'), '2026-12-13');
+});
+
+test('a link falls back to today when nothing readable is saved', () => {
+  const word = dailyWord('2026-12-12');
+  for (const text of ['', 'lixo', 'null', '{"day":5}', '{"day":"x","guessed":[]}']) assert.equal(linkDay(text, word, '2026-12-13'), '2026-12-13');
 });

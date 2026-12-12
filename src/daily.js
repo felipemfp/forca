@@ -47,3 +47,13 @@ export function saveDaily(text, day, guessed) {
   } catch { /* nothing readable saved */ }
   return JSON.stringify({ day, guessed });
 }
+
+/** The day a link's word counts for: the saved day if that was its word, so reopening it after midnight resumes that try. */
+export function linkDay(text, word, today) {
+  if (word === dailyWord(today)) return today;
+  try {
+    const { day } = JSON.parse(text);
+    if (dailyWord(day) === word) return day;
+  } catch { /* nothing readable saved */ }
+  return today;
+}

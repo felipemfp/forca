@@ -1,13 +1,14 @@
 // Browser glue: reads the challenge from the URL, draws the state, wires the keyboard and the share buttons.
 // The rules live in game.js, the link in challenge.js, the copy in share.js; this file only connects them to the DOM.
 import { MAX_ERRORS, baseLetter, newGame, guess, status, mask, wrongLetters, outcome } from './game.js';
-import { parseHash, challengeUrl, cleanName } from './challenge.js';
+import { challengeUrl, cleanName } from './challenge.js';
 import { shareText, whatsappUrl, resultLine } from './share.js';
 import { hangmanSvg } from './hangman.js';
 import { WORDS } from './words.js';
 import { parseWon, mergeWon, pickWord, scoreLine } from './progress.js';
-import { gameDate, dailyWord, dayLabel, parseDaily, syncDaily, saveDaily } from './daily.js';
+import { gameDate, dailyWord, dayLabel, parseDaily, syncDaily, saveDaily, linkDay } from './daily.js';
 import { createStorage } from './storage.js';
+import { route, dailyHint, freeHint } from './home.js';
 
 const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 const NAME_KEY = 'forca:name';
@@ -24,7 +25,9 @@ function randomWord() {
   return pickWord(WORDS, won(), crypto.getRandomValues(new Uint32Array(1))[0]);
 }
 
-let state;
+let state; // null on the home page
+let freeGame = null; // the free word being played, kept while the player visits the home page
+const linkGames = new Map(); // word -> game from a link, finished ones too, so leaving and coming back is not a new try
 let today; // the game day this game started on, so a game that crosses midnight stays on its word
 let challenger = null; // { name } when this game came from someone's link
 
@@ -40,7 +43,7 @@ function dailyGame() {
 
 /** Redraws if another tab has played today's word since; returns whether it did. Keeps it to one try per day. */
 function adoptOtherTab() {
-  if (!isDaily()) return false;
+  if (!state || !isDaily()) return false;
   // Compare after replaying: bad letters in the saved text are dropped there, and must not look like news forever.
   const saved = replay(state.word, syncDaily(storage.get(DAILY_KEY), today, state.guessed));
   if (saved.guessed.join() === state.guessed.join()) return false;
@@ -49,27 +52,54 @@ function adoptOtherTab() {
   return true;
 }
 
-/** mode: 'daily' or 'free'. Without one, a link's word comes first, then today's word until it is finished. */
-function start(mode) {
+/** Draws whatever the address and the history entry ask for: the home page or one of the games. */
+function open() {
   today = gameDate();
-  const challenge = parseHash(location.hash);
-  // A broken link, or a /d/ page opened without its #, becomes a plain game at the home URL.
-  if (!challenge && (location.hash || location.pathname !== '/')) history.replaceState(null, '', '/');
-  challenger = challenge ? { name: challenge.name } : null;
+  const { view, challenge } = route(location.hash, history.state);
+  // A broken link, or a /d/ page opened without its #, becomes the home page at the home address.
+  if (!challenge && (location.hash || location.pathname !== '/')) history.replaceState(history.state, '', '/');
   if (!challenge) document.title = 'Forca';
+  challenger = challenge ? { name: challenge.name } : null;
+  $('home').hidden = view !== 'home';
+  $('game').hidden = view === 'home';
+  if (view === 'home') {
+    state = null;
+    renderHome();
+    return;
+  }
+  if (challenge) today = linkDay(storage.get(DAILY_KEY), challenge.word, today);
+  // The parked free word may have been won since, in another tab or through a link.
+  if (freeGame && won().includes(freeGame.word)) freeGame = null;
   const daily = dailyGame();
-  if (challenge) state = challenge.word === daily.word ? daily : newGame(challenge.word);
-  else if (mode === 'daily' || (mode !== 'free' && status(daily) === 'playing')) state = daily;
-  else state = newGame(randomWord());
+  if (view === 'daily') state = daily;
+  else if (view === 'free') state = freeGame ??= newGame(randomWord());
+  else state = challenge.word === daily.word ? daily : linkGames.get(challenge.word) ?? newGame(challenge.word);
   renderIntro();
   render();
 }
 
-/** Leaves the current game (and any challenge link) for a word of the day or a free word. */
-function switchTo(mode) {
-  history.replaceState(null, '', '/');
-  start(mode);
-  $('announce').textContent = mode === 'daily' ? 'Palavra do dia.' : 'Nova palavra.';
+/** Goes to a game ('daily' or 'free') or to the home page (null), as a step the back button can undo. */
+function goTo(mode) {
+  // One free word after another is the same place: without this, leaving would take one "back" per word played.
+  const samePlace = !challenger && (history.state?.mode ?? null) === mode;
+  history[samePlace ? 'replaceState' : 'pushState'](mode && { mode }, '', '/');
+  arrive();
+}
+
+/** Opens a view the player moved to: says which one, and puts keyboard and screen reader users at its start. */
+function arrive() {
+  open();
+  $('announce').textContent = !state ? 'Página inicial.' : $('challenge').hidden ? 'Palavra livre.' : `${$('challenge').textContent}.`;
+  $(state ? 'back' : 'play-daily').focus({ preventScroll: true });
+}
+
+function renderHome() {
+  today = gameDate();
+  const daily = dailyGame();
+  $('daily-title').textContent = `Palavra do dia ${dayLabel(today)}`;
+  $('daily-hint').textContent = dailyHint({ outcome: outcome(daily), started: daily.guessed.length > 0 });
+  $('free-hint').textContent = freeHint(Boolean(freeGame?.guessed.length));
+  $('home-score').textContent = scoreLine(won().length);
 }
 
 function renderIntro() {
@@ -88,7 +118,6 @@ function render() {
   const s = status(state);
   const over = s !== 'playing';
   $('score').textContent = scoreLine(won().length);
-  $('mode').textContent = isDaily() && !dayIsOver() ? 'Palavra livre' : 'Palavra do dia';
   $('gallows').innerHTML = hangmanSvg(state.errors, { body: s === 'lost' ? '#c2410c' : '#1f1b16' });
   const left = MAX_ERRORS - state.errors;
   $('lives').textContent = over ? '' : `${left} ${left === 1 ? 'chance' : 'chances'}`;
@@ -144,10 +173,12 @@ function updateShare() {
 }
 
 function play(letter) {
-  if (adoptOtherTab()) return;
+  if (!state || adoptOtherTab()) return;
   const before = state;
   state = guess(state, letter);
   if (state === before) return;
+  if (challenger && !isDaily()) linkGames.set(state.word, state);
+  if (before === freeGame) freeGame = status(state) === 'playing' ? state : null;
   const l = baseLetter(letter);
   const s = status(state);
   if (isDaily()) storage.set(DAILY_KEY, saveDaily(storage.get(DAILY_KEY), today, state.guessed));
@@ -199,6 +230,8 @@ function wire() {
   buildKeyboard();
   $('copy').textContent = 'Copiar mensagem';
   document.addEventListener('keydown', (e) => {
+    // Focus lands on a button that leads back, so a held Enter would bounce between the two views.
+    if (e.repeat && e.key === 'Enter' && e.target instanceof HTMLButtonElement) return e.preventDefault();
     if (e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return;
     if (baseLetter(e.key)) play(e.key);
   });
@@ -209,18 +242,22 @@ function wire() {
   $('name').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
   $('copy').addEventListener('click', copy);
   $('more').addEventListener('click', () => navigator.share({ text: currentShare() }).catch(() => {}));
-  $('again').addEventListener('click', () => switchTo('free'));
-  $('mode').addEventListener('click', () => switchTo(isDaily() && !dayIsOver() ? 'free' : 'daily'));
-  window.addEventListener('hashchange', () => start());
-  // Phones keep the tab alive for days: coming back on a new day brings the new word, unless a game is under way.
+  $('home-art').innerHTML = hangmanSvg(MAX_ERRORS);
+  $('play-daily').addEventListener('click', () => goTo('daily'));
+  $('play-free').addEventListener('click', () => goTo('free'));
+  $('back').addEventListener('click', () => goTo(null));
+  $('again').addEventListener('click', () => goTo('free'));
+  // Back and forward, and also a challenge link opened in this same tab (a new # fires popstate too).
+  window.addEventListener('popstate', arrive);
+  // Phones keep the tab alive for days: on a new day, yesterday's word gives way to the home page, unless under way.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
-    const idle = status(state) !== 'playing' || (isDaily() && !challenger && !state.guessed.length);
-    if (dayIsOver() && idle) switchTo('daily');
+    if (!state) renderHome();
+    else if (dayIsOver() && isDaily() && !challenger && (status(state) !== 'playing' || !state.guessed.length)) goTo(null);
     else adoptOtherTab();
   });
-  window.addEventListener('storage', adoptOtherTab);
+  window.addEventListener('storage', () => (state ? adoptOtherTab() : renderHome()));
 }
 
 wire();
-start();
+open();
