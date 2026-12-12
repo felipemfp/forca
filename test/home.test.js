@@ -37,3 +37,7 @@ test('free words hint: new or under way', () => {
   assert.equal(freeHint(false), 'Jogue quantas quiser. As que você acertou não voltam.');
   assert.equal(freeHint(true), 'Você tem uma palavra em andamento.');
 });
+
+test('the challenge run is a mode the history entry can hold', () => {
+  assert.deepEqual(route('', { mode: 'run' }), { view: 'run' });
+});

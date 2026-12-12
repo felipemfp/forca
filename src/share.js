@@ -25,6 +25,11 @@ export function shareText({ length, outcome, url, challenger, day }) {
   return `${game}: palavra de ${length} letras, ${line}.\nDuvido você acertar:\n${url}`;
 }
 
+/** The message for a finished challenge run. It links to the home page: the run has no word of its own to pass on. */
+export function runShareText({ score, url }) {
+  return `Modo desafio da Forca: acertei ${plural(score, 'palavra', 'palavras')} com um boneco só 💀\nDuvido você passar disso:\n${url}`;
+}
+
 export function whatsappUrl(text) {
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }

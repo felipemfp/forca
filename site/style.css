@@ -26,12 +26,12 @@ button, input { font: inherit; color: inherit; }
 }
 
 .game, .home { flex: 1; display: flex; flex-direction: column; gap: 12px; }
-.home { justify-content: center; gap: 16px; padding: 12px 4px; }
+.home { justify-content: center; gap: 12px; padding: 4px; }
 .home .brand { margin: 0; text-align: center; font-size: 34px; }
 .home .score { text-align: center; }
-.home-art svg { display: block; height: min(30dvh, 220px); margin: 0 auto; }
+.home-art svg { display: block; height: min(22dvh, 200px); margin: 0 auto; }
 .choice {
-  display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; text-align: left;
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 18px; text-align: left;
   border: 2px solid var(--ink); border-radius: 16px; background: var(--card); cursor: pointer; touch-action: manipulation;
 }
 .choice strong { font-size: 22px; font-weight: 800; }
@@ -46,12 +46,12 @@ button, input { font: inherit; color: inherit; }
 .bar { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 .score { margin: 0; color: var(--muted); font-size: 16px; }
 .back { min-height: 44px; padding: 0 14px 0 0; border: 0; background: transparent; color: var(--accent); font-weight: 800; cursor: pointer; touch-action: manipulation; }
-.tomorrow { margin: 0; text-align: center; color: var(--muted); font-size: 16px; }
+.note { margin: 0; text-align: center; color: var(--muted); font-size: 16px; }
 
 .board { flex: 1; display: flex; align-items: center; justify-content: center; gap: 20px; min-height: 0; }
 .gallows svg { display: block; width: auto; height: min(34dvh, 52vw, 300px); }
-/* The end panel is taller than the keyboard; give it the room so the buttons fit on most phones. */
-.over .gallows svg { height: min(16dvh, 130px); }
+/* With the share buttons the end panel is taller than the keyboard; give it the room so the buttons fit on most phones. */
+.small-doll .gallows svg { height: min(16dvh, 130px); }
 .side { display: flex; flex-direction: column; gap: 6px; min-width: 120px; }
 .lives { margin: 0; color: var(--muted); }
 .wrong { margin: 0; min-height: 1.4em; font-weight: 800; letter-spacing: .15em; color: var(--accent); text-decoration: line-through; text-transform: uppercase; }
@@ -79,7 +79,8 @@ button, input { font: inherit; color: inherit; }
 .key.miss { background: transparent; color: var(--line); }
 .key:focus-visible, .btn:focus-visible, .back:focus-visible, .choice:focus-visible, .brand:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-.end { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; background: var(--card); }
+.end, .share { display: flex; flex-direction: column; gap: 10px; }
+.end { padding: 16px; border-radius: 16px; background: var(--card); }
 .result { margin: 0; text-align: center; text-wrap: balance; font-size: 20px; font-weight: 800; }
 .name { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 16px; }
 .name input { padding: 12px; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-size: 18px; }
@@ -91,6 +92,7 @@ button, input { font: inherit; color: inherit; }
   text-align: center; text-decoration: none; font-weight: 800; cursor: pointer; touch-action: manipulation;
 }
 .btn.primary { background: var(--wa); border-color: var(--wa); color: #fff; font-size: 20px; }
+.btn.go { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 20px; }
 .btn.ghost { border-color: transparent; color: var(--muted); }
 .noscript { text-align: center; }
 

@@ -1,4 +1,4 @@
-// What to open for an address, and the copy of the home page's two choices. Pure: app.js does the drawing.
+// What to open for an address, and the copy of the home page's choices. Pure: app.js does the drawing.
 import { parseHash } from './challenge.js';
 import { resultLine } from './share.js';
 
@@ -10,7 +10,7 @@ export function route(hash, historyState) {
   const challenge = parseHash(hash);
   if (challenge) return { view: 'challenge', challenge };
   const mode = historyState?.mode;
-  return { view: mode === 'daily' || mode === 'free' ? mode : 'home' };
+  return { view: ['daily', 'run', 'free'].includes(mode) ? mode : 'home' };
 }
 
 export function dailyHint({ outcome, started }) {

@@ -17,11 +17,12 @@ O caminho escolhe uma das 21 páginas pré-geradas, e é dele que o WhatsApp mon
 
 ## Palavra do dia e progresso
 
-- **Página inicial:** `/` deixa escolher entre a palavra do dia e as palavras livres. Um link de desafio pula essa tela e abre direto no jogo. A escolha fica no histórico do navegador (`src/home.js`), então o botão voltar leva para a página inicial e recarregar mantém o jogo aberto; na palavra livre, recarregar sorteia outra.
+- **Página inicial:** `/` deixa escolher entre a palavra do dia, o modo desafio e as palavras livres. Um link de desafio pula essa tela e abre direto no jogo. A escolha fica no histórico do navegador (`src/home.js`), então o botão voltar leva para a página inicial e recarregar mantém o jogo aberto; na palavra livre, recarregar sorteia outra.
 - **Palavra do dia:** uma por dia, igual para todo mundo, com uma tentativa só. Vira à meia-noite de São Paulo. Sai de `src/daily-words.js` pela data (`src/daily.js`), sem servidor. A ordem da lista é congelada: para estender, só acrescente no fim, e antes de 2027-12-13, quando as 366 palavras acabam e a lista recomeça (depois disso, mudar o tamanho muda a palavra de todos os dias).
-- **Palavra livre:** sorteada entre as que o jogador ainda não acertou (`src/progress.js`). As que ele errou podem voltar. Quando acertar todas, o sorteio recomeça. Nenhuma palavra do dia está na lista livre, e um teste garante isso.
+- **Modo desafio:** o máximo de palavras com um boneco só (`src/run.js`). Os erros se acumulam de uma palavra para a outra, e o sexto encerra a rodada. A rodada fica salva, então sair ou recarregar não devolve chances nem troca a palavra. O recorde também fica salvo. A exceção é o navegador com armazenamento cheio ou bloqueado: aí tudo só dura até fechar ou recarregar a página.
+- **Palavra livre:** sorteada entre as que o jogador ainda não acertou (`src/progress.js`). As que ele errou podem voltar. Quando acertar todas, o sorteio recomeça. Nenhuma palavra do dia está na lista livre, e um teste garante isso. Este modo não tem compartilhamento; o resultado da palavra do dia, do modo desafio e da resposta a um link tem.
 - **Desafio por link:** joga a palavra do link mesmo que ela já tenha sido acertada, e não conta duas vezes.
-- **Onde fica salvo:** no `localStorage` do navegador (`forca:won`, `forca:daily`). O navegador de dentro do WhatsApp, o Safari e o Chrome têm cada um o seu, e limpar os dados do site zera a contagem.
+- **Onde fica salvo:** no `localStorage` do navegador (`forca:won`, `forca:daily`, `forca:run`, `forca:best`). O navegador de dentro do WhatsApp, o Safari e o Chrome têm cada um o seu, e limpar os dados do site zera a contagem.
 
 ## Rodar
 
@@ -33,7 +34,7 @@ npm test
 npm run dev
 ```
 
-`npm run dev` gera `dist/` e serve em http://localhost:8787. Para abrir um desafio local, jogue até o fim e use "Copiar mensagem".
+`npm run dev` gera `dist/` e serve em http://localhost:8787. Para abrir um desafio local, jogue a palavra do dia até o fim e use "Copiar mensagem".
 
 ## Build e deploy
 
