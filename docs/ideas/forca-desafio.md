@@ -36,7 +36,7 @@ A qualidade está nos detalhes de português: normalização de acento e cedilha
 ## Not Doing (and Why)
 
 - **og:image dinâmica / edge function**: o projeto é estático, e as 21 variações cobrem o que importa no preview.
-- **Palavra do dia igual para todos**: compete com o desafio; dá para acrescentar depois.
+- ~~**Palavra do dia igual para todos**~~: entrou em 2026-12-12, junto com o contador de palavras acertadas. Ver "Palavra do dia e progresso" no README.
 - **O desafiante escolher a palavra**: precisa validar contra o dicionário e filtrar palavrão; fica para a v2.
 - **Ranking, contas, estatísticas no servidor**: não há backend, e o público é um grupo de amigos.
 - **Esconder a palavra contra trapaça**: num site estático é impossível, e entre amigos não importa.

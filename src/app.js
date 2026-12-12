@@ -5,47 +5,80 @@ import { parseHash, challengeUrl, cleanName } from './challenge.js';
 import { shareText, whatsappUrl, resultLine } from './share.js';
 import { hangmanSvg } from './hangman.js';
 import { WORDS } from './words.js';
+import { parseWon, mergeWon, pickWord, scoreLine } from './progress.js';
+import { gameDate, dailyWord, dayLabel, parseDaily } from './daily.js';
 
 const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 const NAME_KEY = 'forca:name';
+const WON_KEY = 'forca:won';
+const DAILY_KEY = 'forca:daily';
 const $ = (id) => document.getElementById(id);
 
+// Falls back to memory when localStorage is blocked, so words still don't repeat until the page is closed.
+const memory = {};
 const storage = {
-  get(key) { try { return localStorage.getItem(key) ?? ''; } catch { return ''; } },
-  set(key, value) { try { localStorage.setItem(key, value); } catch { /* private mode: ask again next time */ } },
+  get(key) { try { return localStorage.getItem(key) ?? memory[key] ?? ''; } catch { return memory[key] ?? ''; } },
+  set(key, value) { memory[key] = value; try { localStorage.setItem(key, value); } catch { /* blocked or full */ } },
 };
 
+// Read from storage every time: another tab may have won words since.
+const won = () => parseWon(storage.get(WON_KEY));
+
 function randomWord() {
-  const [n] = crypto.getRandomValues(new Uint32Array(1));
-  return WORDS[n % WORDS.length];
+  return pickWord(WORDS, won(), crypto.getRandomValues(new Uint32Array(1))[0]);
 }
 
 let state;
+let today; // the game day this game started on, so a game that crosses midnight stays on its word
 let challenger = null; // { name } when this game came from someone's link
 
-function start() {
+// The word alone decides it: a friend's link to today's word is the word of the day too, with the same single try.
+const isDaily = () => state.word === dailyWord(today);
+
+function dailyGame() {
+  return parseDaily(storage.get(DAILY_KEY), today).reduce(guess, newGame(dailyWord(today)));
+}
+
+/** mode: 'daily' or 'free'. Without one, a link's word comes first, then today's word until it is finished. */
+function start(mode) {
+  today = gameDate();
   const challenge = parseHash(location.hash);
   // A broken link, or a /d/ page opened without its #, becomes a plain game at the home URL.
   if (!challenge && (location.hash || location.pathname !== '/')) history.replaceState(null, '', '/');
   challenger = challenge ? { name: challenge.name } : null;
   if (!challenge) document.title = 'Forca';
-  state = newGame(challenge ? challenge.word : randomWord());
-  renderChallenge();
+  const daily = dailyGame();
+  if (challenge) state = challenge.word === daily.word ? daily : newGame(challenge.word);
+  else if (mode === 'daily' || (mode !== 'free' && status(daily) === 'playing')) state = daily;
+  else state = newGame(randomWord());
+  renderIntro();
   render();
 }
 
-function renderChallenge() {
+/** Leaves the current game (and any challenge link) for a word of the day or a free word. */
+function switchTo(mode) {
+  history.replaceState(null, '', '/');
+  start(mode);
+  $('announce').textContent = mode === 'daily' ? 'Palavra do dia.' : 'Nova palavra.';
+}
+
+function renderIntro() {
   const el = $('challenge');
-  el.hidden = !challenger;
-  if (!challenger) return;
-  const who = challenger.name ? `<strong></strong> te desafiou` : 'Te desafiaram';
-  el.innerHTML = `${who}: palavra de ${[...state.word].length} letras`;
-  if (challenger.name) el.querySelector('strong').textContent = challenger.name;
+  el.hidden = !challenger && !isDaily();
+  const what = isDaily() ? `palavra do dia ${dayLabel(today)}` : `palavra de ${[...state.word].length} letras`;
+  if (challenger) {
+    el.innerHTML = `${challenger.name ? '<strong></strong> te desafiou' : 'Te desafiaram'}: ${what}`;
+    if (challenger.name) el.querySelector('strong').textContent = challenger.name;
+  } else {
+    el.textContent = what[0].toUpperCase() + what.slice(1);
+  }
+  $('mode').textContent = isDaily() ? 'Palavra livre' : 'Palavra do dia';
 }
 
 function render() {
   const s = status(state);
   const over = s !== 'playing';
+  $('score').textContent = scoreLine(won().length);
   $('gallows').innerHTML = hangmanSvg(state.errors, { body: s === 'lost' ? '#c2410c' : '#1f1b16' });
   const left = MAX_ERRORS - state.errors;
   $('lives').textContent = over ? '' : `${left} ${left === 1 ? 'chance' : 'chances'}`;
@@ -68,6 +101,7 @@ function render() {
     key.classList.toggle('miss', used && wrongLetters(state).includes(l));
   }
 
+  document.querySelector('.app').classList.toggle('over', over);
   $('keyboard').hidden = over;
   $('end').hidden = !over;
   if (over) renderEnd();
@@ -79,7 +113,7 @@ function myName() {
 
 function currentShare() {
   const url = challengeUrl(location.origin, { word: state.word, name: myName(), outcome: outcome(state) });
-  return shareText({ length: [...state.word].length, outcome: outcome(state), url, challenger: challenger?.name });
+  return shareText({ length: [...state.word].length, outcome: outcome(state), url, challenger: challenger?.name, day: isDaily() ? dayLabel(today) : undefined });
 }
 
 function renderEnd() {
@@ -89,6 +123,7 @@ function renderEnd() {
   const input = $('name');
   if (!input.value) input.value = storage.get(NAME_KEY);
   $('whatsapp').textContent = challenger ? 'Responder no WhatsApp' : 'Desafiar no WhatsApp';
+  $('tomorrow').hidden = !isDaily();
   $('more').hidden = typeof navigator.share !== 'function';
   updateShare();
 }
@@ -103,6 +138,8 @@ function play(letter) {
   if (state === before) return;
   const l = baseLetter(letter);
   const s = status(state);
+  if (isDaily()) storage.set(DAILY_KEY, JSON.stringify({ day: today, guessed: state.guessed }));
+  if (s === 'won') storage.set(WON_KEY, JSON.stringify(mergeWon(won(), [state.word])));
   $('announce').textContent =
     s === 'won' ? 'Você acertou!' : s === 'lost' ? `Fim de jogo. A palavra era ${state.word}.` :
     wrongLetters(state).includes(l) ? `${l.toUpperCase()}: não tem` : `${l.toUpperCase()}: tem`;
@@ -160,12 +197,13 @@ function wire() {
   $('name').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
   $('copy').addEventListener('click', copy);
   $('more').addEventListener('click', () => navigator.share({ text: currentShare() }).catch(() => {}));
-  $('again').addEventListener('click', () => {
-    history.replaceState(null, '', '/');
-    start();
-    $('announce').textContent = 'Nova palavra.';
+  $('again').addEventListener('click', () => switchTo('free'));
+  $('mode').addEventListener('click', () => switchTo(isDaily() ? 'free' : 'daily'));
+  window.addEventListener('hashchange', () => start());
+  // Phones keep the tab alive for days: coming back to a finished game on a new day brings the new word.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && gameDate() !== today && status(state) !== 'playing') switchTo('daily');
   });
-  window.addEventListener('hashchange', start);
 }
 
 wire();

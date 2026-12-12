@@ -1,6 +1,6 @@
 # Word list source and license
 
-`src/words.js` is derived from the PT-BR dictionary collection by Fernando Serboncini.
+`src/words.js` and `src/daily-words.js` are derived from the PT-BR dictionary collection by Fernando Serboncini.
 
 - Source: https://github.com/fserb/pt-br
 - Commit: `93ba2a6f3b2f85262fba72df09d448c6bb2fa50a`

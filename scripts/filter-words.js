@@ -20,10 +20,13 @@
 //   7. not in EXCLUDE (manual review)
 //   8. balance: per length, every INCLUDE word plus the most frequent of the
 //      rest, up to PER_LENGTH words
+//   9. plus EXTRA (hand-picked from the words stage 8 cut), minus the word of
+//      the day schedule in src/daily-words.js, so the two never share a word
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DAILY_WORDS } from '../src/daily-words.js';
 
 const SOURCE_REPO = 'fserb/pt-br';
 const SOURCE_SHA = '93ba2a6f3b2f85262fba72df09d448c6bb2fa50a';
@@ -118,8 +121,37 @@ const INCLUDE = [
 // Final size per length: INCLUDE words plus the most frequent of the rest.
 const PER_LENGTH = 330;
 
+// Good words that the PER_LENGTH cap cut, picked one by one. Do NOT just raise
+// PER_LENGTH instead: what is left below the cap still holds swear words, names
+// and grim words that were never added to EXCLUDE.
+const EXTRA = [
+  'abrigo', 'adesivo', 'agulha', 'alívio', 'altitude', 'ângulo', 'anônimo', 'antena', 'aprendiz',
+  'aquário', 'árbitro', 'armário', 'asfalto', 'bacalhau', 'bagagem', 'balada', 'balança', 'balcão',
+  'barreira', 'basquete', 'beijinho', 'bilhão', 'bilhete', 'boletim', 'bondade', 'brinde', 'bronze',
+  'cabine', 'caderno', 'caixinha', 'calçada', 'cansaço', 'cansado', 'capacete', 'cartório', 'carvão',
+  'caseiro', 'catedral', 'célula', 'cerâmica', 'certidão', 'cheque', 'cimento', 'cintura', 'círculo',
+  'coberta', 'colheita', 'contente', 'convívio', 'correia', 'costume', 'costura', 'criatura',
+  'cristal', 'crochê', 'crônica', 'curioso', 'defeito', 'delicado', 'delícia', 'deserto', 'desfile',
+  'dinâmico', 'diploma', 'elevação', 'escova', 'espuma', 'esquina', 'estante', 'estável', 'estímulo',
+  'estômago', 'extrato', 'fachada', 'fantasma', 'fermento', 'fígado', 'filhote', 'filósofo',
+  'flexível', 'fortuna', 'fracasso', 'fresco', 'fumaça', 'futsal', 'garganta', 'garrafa', 'gerador',
+  'ginásio', 'goleiro', 'gráfica', 'gramado', 'gratidão', 'herança', 'humilde', 'impulso', 'infinito',
+  'injeção', 'inovador', 'invenção', 'japonês', 'joelho', 'jogada', 'lâmpada', 'lanche', 'lanterna',
+  'lareira', 'legenda', 'leilão', 'maratona', 'marcador', 'marinho', 'mecânico', 'mergulho',
+  'milagre', 'mineral', 'monitor', 'monstro', 'moradia', 'mosaico', 'natação', 'nervoso', 'notável',
+  'noturno', 'olímpico', 'orelha', 'oriental', 'oxigênio', 'pânico', 'panorama', 'paralelo',
+  'pássaro', 'pincel', 'placar', 'planalto', 'plantão', 'poeira', 'porção', 'portão', 'postal',
+  'poupança', 'preguiça', 'preparo', 'proteína', 'quarenta', 'quintal', 'rapidez', 'recado',
+  'receptor', 'recheio', 'reflexo', 'remédio', 'resgate', 'retrato', 'ridículo', 'ritual', 'rodovia',
+  'salada', 'salgado', 'secador', 'selvagem', 'semanal', 'sensor', 'sertão', 'sétimo', 'sigilo',
+  'similar', 'sincero', 'síntese', 'sobrado', 'sobrinho', 'soldado', 'subida', 'suspense', 'tanque',
+  'tatuagem', 'terraço', 'térreo', 'tesouro', 'textura', 'típico', 'torcedor', 'trajeto', 'triunfo',
+  'tropical', 'umidade', 'urgente', 'vacina', 'vegetal', 'viajante', 'vínculo', 'visível', 'volante',
+  'xadrez', 'zagueiro',
+];
+
 // Manual review: candidates that pass the mechanical filters but break the
-// game's rules. Every candidate up to stage 7 was read in full.
+// game's rules.
 const EXCLUDE = [
   // function words: pronouns, adverbs, prepositions, conjunctions
   'afinal', 'alguém', 'alguma', 'apesar', 'aquela', 'aquele', 'aquilo',
@@ -222,12 +254,12 @@ export function filterWords(dir, log = () => {}) {
 
   // A list entry that never reaches stage 7 is a typo, a verb form or stale.
   const reached = new Set(words);
-  const lists = { EXCLUDE, VERB_HOMOGRAPHS, SINGULAR_S, INCLUDE };
+  const lists = { EXCLUDE, VERB_HOMOGRAPHS, SINGULAR_S, INCLUDE, EXTRA };
   for (const [name, list] of Object.entries(lists)) {
     for (const w of list) if (!reached.has(w)) log(`warning: ${name} entry unused: ${w}`);
     if (new Set(list).size !== list.length) log(`warning: ${name} has duplicates`);
   }
-  for (const w of [...VERB_HOMOGRAPHS, ...SINGULAR_S, ...INCLUDE]) {
+  for (const w of [...VERB_HOMOGRAPHS, ...SINGULAR_S, ...INCLUDE, ...EXTRA]) {
     if (exclude.has(w)) log(`warning: both allowed and excluded: ${w}`);
   }
 
@@ -244,8 +276,14 @@ export function filterWords(dir, log = () => {}) {
     const rest = ofLen.filter((w) => !include.has(w)).sort(byFreq);
     kept.push(...fixed, ...rest.slice(0, Math.max(0, PER_LENGTH - fixed.length)));
   }
-  words = kept.sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  log(`8 ${PER_LENGTH} per length`, words);
+  log(`8 ${PER_LENGTH} per length`, kept);
+
+  const reviewed = new Set(words);
+  const daily = new Set(DAILY_WORDS);
+  words = [...new Set([...kept, ...EXTRA.filter((w) => reviewed.has(w))])]
+    .filter((w) => !daily.has(w))
+    .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  log('9 plus EXTRA, minus daily words', words);
   return words;
 }
 

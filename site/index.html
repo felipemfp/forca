@@ -15,6 +15,10 @@
   <header class="top">
     <a class="brand" href="/">FORCA</a>
     <p class="challenge" id="challenge" hidden></p>
+    <div class="bar">
+      <p class="score" id="score"></p>
+      <button class="mode" id="mode" type="button">Palavra do dia</button>
+    </div>
   </header>
 
   <div class="board">
@@ -31,6 +35,7 @@
 
   <section class="end" id="end" hidden>
     <p class="result" id="result"></p>
+    <p class="tomorrow" id="tomorrow" hidden>Amanhã tem outra palavra do dia.</p>
     <label class="name" id="name-field">
       <span>Seu nome no desafio</span>
       <input id="name" type="text" maxlength="20" autocomplete="nickname" enterkeyhint="done" placeholder="ex.: Ana">

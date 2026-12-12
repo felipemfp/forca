@@ -15,6 +15,13 @@ https://forca.felipemfp.dev/d/7-2/#<palavra>.<nome>
 
 O caminho escolhe uma das 21 páginas pré-geradas, e é dele que o WhatsApp monta o preview (título e imagem com o resultado). O `#` nunca vai para o servidor, então a palavra não aparece no preview. A palavra só está disfarçada, não escondida.
 
+## Palavra do dia e progresso
+
+- **Palavra do dia:** uma por dia, igual para todo mundo, com uma tentativa só. Vira à meia-noite de São Paulo. Sai de `src/daily-words.js` pela data (`src/daily.js`), sem servidor. A ordem da lista é congelada: para estender, só acrescente no fim. São 366 palavras; depois disso a lista recomeça.
+- **Palavra livre:** sorteada entre as que o jogador ainda não acertou (`src/progress.js`). As que ele errou podem voltar. Quando acertar todas, o sorteio recomeça. Nenhuma palavra do dia está na lista livre, e um teste garante isso.
+- **Desafio por link:** joga a palavra do link mesmo que ela já tenha sido acertada, e não conta duas vezes.
+- **Onde fica salvo:** no `localStorage` do navegador (`forca:won`, `forca:daily`). O navegador de dentro do WhatsApp, o Safari e o Chrome têm cada um o seu, e limpar os dados do site zera a contagem.
+
 ## Rodar
 
 Precisa de Node 22+.
@@ -41,4 +48,4 @@ Para checar a configuração sem publicar: `npx -y wrangler@4 deploy --dry-run`.
 
 ## Lista de palavras
 
-`src/words.js` é gerado por `scripts/filter-words.js`; fonte, licença e o comando para regerar estão em [src/words.LICENSE.md](src/words.LICENSE.md).
+`src/words.js` (819 palavras, jogo livre) é gerado por `scripts/filter-words.js`, que desconta as de `src/daily-words.js`; fonte, licença e o comando para regerar estão em [src/words.LICENSE.md](src/words.LICENSE.md).
